@@ -760,6 +760,28 @@ input:focus {
   font-size: 15px;
 }
 
+.rank-progress {
+  grid-column: 2 / 5;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .08);
+}
+
+.rank-progress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7656ff, #e99edb);
+  box-shadow: 0 0 12px rgba(180, 104, 255, .55);
+  animation: score-bar .75s cubic-bezier(.22,.78,.24,1) forwards;
+}
+
+@keyframes score-bar {
+  to { width: var(--score); }
+}
+
 .rank-row:first-child {
   border: 1px solid rgba(219, 178, 255, .24);
   border-radius: 13px;

@@ -46,4 +46,11 @@ function renderAnswerStats(stats){
     row("Wrong", stats.wrong, stats.wrongPercent, stats.wrongPlayers, "wrong") +
     row("Unanswered", stats.unanswered, stats.unansweredPercent, stats.unansweredPlayers, "unanswered");
 }
-function renderLeaderboard(rows){$("leaderboardRows").innerHTML=rows.length?rows.map(r=>`<div class="rank-row"><span class="rank">#${r.rank}</span><span class="rank-name"><img class="rank-icon" src="${iconSrc(r.icon)}" alt="" />${escapeHtml(r.name)}</span><span class="rank-score">${r.score} pts</span><span class="rank-time">${(r.elapsed/1000).toFixed(2)} sec</span></div>`).join(""):'<p class="muted">No scores yet.</p>';}
+function renderLeaderboard(rows){
+  if(!rows.length){ $("leaderboardRows").innerHTML='<p class="muted">No scores yet.</p>'; return; }
+  const maxScore = Math.max(...rows.map(r => r.score), 1);
+  $("leaderboardRows").innerHTML = rows.map(r => {
+    const scorePercent = Math.round(r.score / maxScore * 100);
+    return `<div class="rank-row" style="--score:${scorePercent}%"><span class="rank">#${r.rank}</span><span class="rank-name"><img class="rank-icon" src="${iconSrc(r.icon)}" alt="" />${escapeHtml(r.name)}</span><span class="rank-score">${r.score} pts</span><span class="rank-time">${(r.elapsed/1000).toFixed(2)} sec</span><div class="rank-progress" aria-label="${escapeHtml(r.name)} score ${r.score} points"><i></i></div></div>`;
+  }).join("");
+}
