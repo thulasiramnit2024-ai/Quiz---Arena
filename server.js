@@ -76,7 +76,9 @@ function endQuestion(room) {
   });
   if (qIndex === QUESTIONS.length - 1) {
     room.status = "finished";
-    io.to(room.code).emit("final-result", { leaderboard: rankings(room, false) });
+    setTimeout(() => {
+      io.to(room.code).emit("final-result", { leaderboard: rankings(room, false) });
+    }, 1800);
   }
 }
 
@@ -160,6 +162,8 @@ io.on("connection", socket => {
       answered: [...room.players.values()].filter(p => p.answers[index]).length,
       total: room.players.size
     });
+    const everyoneAnswered = [...room.players.values()].every(p => p.answers[index]);
+    if (everyoneAnswered) endQuestion(room);
   });
 
   socket.on("host-next", ({ code }, callback) => {
