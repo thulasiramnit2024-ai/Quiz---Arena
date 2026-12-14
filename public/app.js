@@ -14,7 +14,26 @@ function showLevelIntro(level){
 const iconSrc = icon => `/stickers/${ICON_FILES[icon] || "star"}.png`;
 function setupStickerDropdown(){
   const button=$("iconDropdownButton"), menu=$("iconDropdownMenu"), value=$("playerIcon");
-  const setOpen=open=>{menu.classList.toggle("open",open);button.setAttribute("aria-expanded",String(open));};
+  const positionMenu=()=>{
+    if(!menu.classList.contains("open"))return;
+    const rect=button.getBoundingClientRect();
+    const gap=8;
+    const below=window.innerHeight-rect.bottom-gap-10;
+    const above=rect.top-gap-10;
+    const openAbove=below<180&&above>below;
+    const available=openAbove?above:below;
+    const height=Math.max(120,Math.min(240,available));
+    menu.style.left=`${rect.left}px`;
+    menu.style.width=`${rect.width}px`;
+    menu.style.height=`${height}px`;
+    menu.style.maxHeight=`${height}px`;
+    menu.style.top=openAbove?`${Math.max(10,rect.top-height-gap)}px`:`${rect.bottom+gap}px`;
+  };
+  const setOpen=open=>{
+    menu.classList.toggle("open",open);
+    button.setAttribute("aria-expanded",String(open));
+    if(open)requestAnimationFrame(positionMenu);
+  };
   button.onclick=()=>setOpen(!menu.classList.contains("open"));
   menu.querySelectorAll("[data-icon]").forEach(option=>{
     option.onclick=()=>{
@@ -34,6 +53,12 @@ function setupStickerDropdown(){
   document.addEventListener("keydown",event=>{
     if(event.key==="Escape")setOpen(false);
   });
+  menu.addEventListener("wheel",event=>{
+    event.preventDefault();
+    menu.scrollTop+=event.deltaY;
+  },{passive:false});
+  window.addEventListener("resize",positionMenu);
+  window.addEventListener("scroll",positionMenu,true);
 }
 setupStickerDropdown();
 function renderPlayers(players, capacity){ $("participantCount").textContent=`${players.length} / ${capacity}`; $("participantList").innerHTML=players.length?players.map(p=>`<div class="person"><span class="avatar"><img src="${iconSrc(p.icon)}" alt="" /></span><span class="person-name">${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants to join…</p>'; $("startBtn").disabled=!players.length; renderStickerCloud("hostStickerCloud",players); }

@@ -242,6 +242,7 @@ select {
 .join-panel {
   z-index: 5;
   overflow: visible;
+  backdrop-filter: none;
 }
 
 .panel::before {
@@ -355,11 +356,10 @@ select:focus {
 }
 
 .sticker-dropdown-menu {
-  position: absolute;
-  top: calc(100% + 8px);
+  position: fixed;
+  top: 0;
   left: 0;
-  right: 0;
-  z-index: 30;
+  z-index: 100;
   display: none;
   grid-template-columns: repeat(2, 1fr);
   gap: 7px;
@@ -368,6 +368,25 @@ select:focus {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #b18cff rgba(7, 9, 35, .55);
+}
+
+.sticker-dropdown-menu::-webkit-scrollbar {
+  width: 10px;
+}
+
+.sticker-dropdown-menu::-webkit-scrollbar-track {
+  background: rgba(7, 9, 35, .55);
+  border-radius: 999px;
+}
+
+.sticker-dropdown-menu::-webkit-scrollbar-thumb {
+  background: #b18cff;
+  border: 2px solid #17143c;
+  border-radius: 999px;
   padding: 10px;
   border: 1px solid rgba(188, 165, 255, .28);
   border-radius: 14px;

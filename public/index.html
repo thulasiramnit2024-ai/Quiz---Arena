@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Arena | Multiplayer Quiz</title>
-  <link rel="stylesheet" href="/style.css?v=20261214f" />
+  <link rel="stylesheet" href="/style.css?v=20261214h" />
 </head>
 <body>
   <main class="shell">
@@ -20,7 +20,7 @@
         <p class="sub">Create a room, share its QR code, and compete with participants in real time.</p>
       </div>
       <div class="choice-grid">
-        <article class="panel join-panel">
+        <article class="panel">
           <div class="panel-icon">＋</div>
           <h2>Host a quiz</h2>
           <p>Create a room and invite participants using a QR code or room link.</p>
@@ -28,7 +28,7 @@
           <input id="capacity" type="number" min="1" max="500" value="30" />
           <button id="createBtn" class="btn primary">Create quiz room</button>
         </article>
-        <article class="panel">
+        <article class="panel join-panel">
           <div class="panel-icon">↗</div>
           <h2>Join a quiz</h2>
           <p>Enter the room code shared by your host and get ready to play.</p>
@@ -44,7 +44,7 @@
               <span id="iconDropdownValue">Star</span>
               <b aria-hidden="true">⌄</b>
             </button>
-            <div id="iconDropdownMenu" class="sticker-dropdown-menu" role="listbox" aria-label="Sticker choices">
+            <div id="iconDropdownMenu" class="sticker-dropdown-menu" role="listbox" aria-label="Sticker choices" tabindex="0">
               <button type="button" role="option" data-icon="star"><img src="/stickers/star.png" alt="" /><span>Star</span></button>
               <button type="button" role="option" data-icon="rocket"><img src="/stickers/rocket.png" alt="" /><span>Rocket</span></button>
               <button type="button" role="option" data-icon="fox"><img src="/stickers/fox.png" alt="" /><span>Fox</span></button>
@@ -125,6 +125,6 @@
     <div id="toast" class="toast hidden"></div>
   </main>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=20261214f"></script>
+  <script src="/app.js?v=20261214h"></script>
 </body>
 </html>
