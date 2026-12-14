@@ -1,13 +1,13 @@
 # Quiz Arena — Multiplayer Quiz Website
 
-A real-time quiz room app with QR-code joining, a host lobby, four timed questions, a leaderboard after each question, and a final leaderboard.
+A real-time quiz room app with QR-code joining, a host lobby, 20 Java questions, a leaderboard after each question, and a final leaderboard.
 
 ## Features
 - Host creates a room and sets the maximum participant count (1–500).
 - Generates a unique six-character room code, QR code, and shareable invite link.
 - Participants scan the QR code or open the invite link, enter their names, and join the lobby.
 - Host sees the live participant list and starts the quiz.
-- Four questions, 15 seconds each (60 seconds total).
+- 20 Java questions, 30 seconds each.
 - Answers are automatically closed when each question timer expires.
 - A question-wise leaderboard appears after every question.
 - Final leaderboard sorts by correct answers, then total answer time (fastest first).
@@ -43,7 +43,7 @@ Edit the `QUESTIONS` array near the top of `server.js`. Each question has:
 - `options`: exactly four options
 - `correct`: zero-based index of the correct option
 
-The current quiz uses 15 seconds per question. Change the `15000` values in `server.js` and the matching timer values in `public/app.js` together if you want a different duration.
+The current quiz uses 30 seconds per question. Change `QUESTION_TIME_MS` in `server.js` and the matching timer values in `public/app.js` together if you want a different duration.
 
 ## Ranking rules
 1. Higher number of correct answers ranks first.

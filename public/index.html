@@ -9,14 +9,14 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark">Q</span><span>QUIZ ARENA</span></div>
+      <div class="brand"><span class="brand-mark">★</span><span>STARATHON <small>2027</small></span></div>
       <span class="live-pill"><i></i> MULTIPLAYER</span>
     </header>
 
     <section id="homeView" class="view">
       <div class="hero">
         <p class="eyebrow">REAL-TIME KNOWLEDGE CHALLENGE</p>
-        <h1>Play together.<br><span>Climb the leaderboard.</span></h1>
+        <h1>STARATHON<br><span>WHO IS THE STAR?</span></h1>
         <p class="sub">Create a room, share its QR code, and compete with participants in real time.</p>
       </div>
       <div class="choice-grid">
@@ -36,19 +36,19 @@
           <input id="joinCode" maxlength="6" placeholder="e.g. A1B2C3" />
           <label for="playerName">Your name</label>
           <input id="playerName" maxlength="24" placeholder="Enter your name" />
-          <label for="playerIcon">Favourite icon</label>
-          <select id="playerIcon">
-            <option value="⭐">⭐ Star</option>
-            <option value="🚀">🚀 Rocket</option>
-            <option value="🦊">🦊 Fox</option>
-            <option value="🐼">🐼 Panda</option>
-            <option value="🦁">🦁 Lion</option>
-            <option value="🐲">🐲 Dragon</option>
-            <option value="⚡">⚡ Lightning</option>
-            <option value="🎮">🎮 Game controller</option>
-            <option value="🏆">🏆 Trophy</option>
-            <option value="💎">💎 Diamond</option>
-          </select>
+          <label>Favourite PNG sticker</label>
+          <div id="playerIcon" class="icon-picker">
+            <label><input type="radio" name="playerIcon" value="star" checked /><img src="/stickers/star.png" alt="Star sticker" /><span>Star</span></label>
+            <label><input type="radio" name="playerIcon" value="rocket" /><img src="/stickers/rocket.png" alt="Rocket sticker" /><span>Rocket</span></label>
+            <label><input type="radio" name="playerIcon" value="fox" /><img src="/stickers/fox.png" alt="Fox sticker" /><span>Fox</span></label>
+            <label><input type="radio" name="playerIcon" value="panda" /><img src="/stickers/panda.png" alt="Panda sticker" /><span>Panda</span></label>
+            <label><input type="radio" name="playerIcon" value="lion" /><img src="/stickers/lion.png" alt="Lion sticker" /><span>Lion</span></label>
+            <label><input type="radio" name="playerIcon" value="dragon" /><img src="/stickers/dragon.png" alt="Dragon sticker" /><span>Dragon</span></label>
+            <label><input type="radio" name="playerIcon" value="lightning" /><img src="/stickers/lightning.png" alt="Lightning sticker" /><span>Lightning</span></label>
+            <label><input type="radio" name="playerIcon" value="game" /><img src="/stickers/game.png" alt="Game sticker" /><span>Game</span></label>
+            <label><input type="radio" name="playerIcon" value="trophy" /><img src="/stickers/trophy.png" alt="Trophy sticker" /><span>Trophy</span></label>
+            <label><input type="radio" name="playerIcon" value="diamond" /><img src="/stickers/diamond.png" alt="Diamond sticker" /><span>Diamond</span></label>
+          </div>
           <button id="joinBtn" class="btn secondary">Join room</button>
         </article>
       </div>
@@ -69,6 +69,7 @@
         <article class="panel lobby-panel">
           <div class="lobby-title"><div><p class="eyebrow">WAITING LOBBY</p><h2>Participants</h2></div><span class="count" id="participantCount">0 / 30</span></div>
           <div id="participantList" class="participant-list"><p class="muted">Waiting for participants to join…</p></div>
+          <div id="hostStickerCloud" class="sticker-cloud" aria-label="Live participant stickers"></div>
           <button id="startBtn" class="btn primary" disabled>Start quiz</button>
           <p class="muted small">Starting the quiz locks the room. New participants cannot join after it begins.</p>
         </article>
@@ -93,6 +94,7 @@
         <div id="options" class="options"></div>
         <button id="submitBtn" class="btn primary" disabled>Submit answer</button>
         <p id="answerStatus" class="muted small"></p>
+        <div id="quizStickerCloud" class="sticker-cloud" aria-label="Participants answering"></div>
       </article>
     </section>
 
@@ -100,6 +102,7 @@
       <div class="section-head"><p class="eyebrow" id="resultEyebrow">QUESTION COMPLETE</p><h1 id="resultTitle">Question leaderboard</h1><p id="correctAnswer"></p></div>
       <article class="panel leaderboard-panel">
         <div class="leaderboard-head"><h2 id="leaderboardHeading">Current standings</h2><span class="muted small">Correct answers · Faster time wins ties</span></div>
+        <div id="answerStats" class="answer-stats"></div>
         <div id="leaderboardRows"></div>
         <button id="nextBtn" class="btn primary hidden">Continue to next question</button>
         <p id="waitingHost" class="muted small hidden">Waiting for the host to continue…</p>

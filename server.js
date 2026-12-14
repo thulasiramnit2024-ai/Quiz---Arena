@@ -37,8 +37,8 @@ const QUESTIONS = [
 ];
 
 const cleanName = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 24);
-const ICONS = ["⭐", "🚀", "🦊", "🐼", "🦁", "🐲", "⚡", "🎮", "🏆", "💎"];
-const cleanIcon = value => ICONS.includes(String(value)) ? String(value) : "⭐";
+const ICONS = ["star", "rocket", "fox", "panda", "lion", "dragon", "lightning", "game", "trophy", "diamond"];
+const cleanIcon = value => ICONS.includes(String(value)) ? String(value) : "star";
 const QUESTION_TIME_MS = 30000;
 const publicQuestion = (q, index) => ({ number: index + 1, total: QUESTIONS.length, text: q.text, options: q.options });
 
@@ -70,6 +70,20 @@ function broadcastLobby(room) {
   io.to(room.code).emit("lobby-update", roomSnapshot(room));
 }
 
+function answerStats(room, questionIndex) {
+  const players = [...room.players.values()];
+  const correct = players.filter(p => p.answers[questionIndex]?.choice === QUESTIONS[questionIndex].correct).length;
+  const wrong = players.filter(p => p.answers[questionIndex] && p.answers[questionIndex].choice !== QUESTIONS[questionIndex].correct).length;
+  const unanswered = players.length - correct - wrong;
+  const total = players.length || 1;
+  return {
+    correct, wrong, unanswered, total,
+    correctPercent: Math.round(correct / total * 100),
+    wrongPercent: Math.round(wrong / total * 100),
+    unansweredPercent: Math.round(unanswered / total * 100)
+  };
+}
+
 function endQuestion(room) {
   if (room.status !== "question") return;
   clearTimeout(room.timer);
@@ -92,6 +106,7 @@ function endQuestion(room) {
     correctOption: correctAnswer,
     correctText: QUESTIONS[qIndex].options[correctAnswer],
     leaderboard: rankings(room, true),
+    answerStats: answerStats(room, qIndex),
     final: qIndex === QUESTIONS.length - 1
   });
   if (qIndex === QUESTIONS.length - 1) {
@@ -108,7 +123,8 @@ function startQuestion(room) {
   room.questionStartedAt = Date.now();
   io.to(room.code).emit("question-start", {
     question: publicQuestion(QUESTIONS[room.questionIndex], room.questionIndex),
-    durationMs: QUESTION_TIME_MS
+    durationMs: QUESTION_TIME_MS,
+    participants: roomSnapshot(room).participants
   });
   room.timer = setTimeout(() => endQuestion(room), QUESTION_TIME_MS);
 }
@@ -180,7 +196,13 @@ io.on("connection", socket => {
     callback({ ok: true, message: "Answer submitted." });
     io.to(room.code).emit("answer-count", {
       answered: [...room.players.values()].filter(p => p.answers[index]).length,
-      total: room.players.size
+      total: room.players.size,
+      players: [...room.players.values()].map(p => ({
+        name: p.name,
+        icon: p.icon,
+        answered: Boolean(p.answers[index]),
+        correct: p.answers[index] ? p.answers[index].choice === QUESTIONS[index].correct : null
+      }))
     });
     const everyoneAnswered = [...room.players.values()].every(p => p.answers[index]);
     if (everyoneAnswered) endQuestion(room);
