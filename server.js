@@ -14,10 +14,26 @@ app.use(express.static("public"));
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 const QUESTIONS = [
-  { text: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], correct: 1 },
-  { text: "What is the capital of Japan?", options: ["Seoul", "Beijing", "Tokyo", "Bangkok"], correct: 2 },
-  { text: "How many sides does a hexagon have?", options: ["Five", "Six", "Seven", "Eight"], correct: 1 },
-  { text: "Which gas do plants absorb from the atmosphere?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], correct: 2 }
+  { text: "Who developed the Java programming language?", options: ["Dennis Ritchie", "James Gosling", "Bjarne Stroustrup", "Guido van Rossum"], correct: 1 },
+  { text: "Which keyword is used to inherit a class in Java?", options: ["implements", "extends", "inherits", "super"], correct: 1 },
+  { text: "Which of the following is not a primitive data type in Java?", options: ["int", "float", "String", "boolean"], correct: 2 },
+  { text: "What is the default value of an instance variable of type int?", options: ["1", "null", "0", "-1"], correct: 2 },
+  { text: "Which method is the entry point of a Java application?", options: ["start()", "main()", "run()", "execute()"], correct: 1 },
+  { text: "Which keyword is used to create an object in Java?", options: ["class", "create", "new", "object"], correct: 2 },
+  { text: "Which concept allows a class to have multiple methods with the same name but different parameters?", options: ["Inheritance", "Method Overloading", "Encapsulation", "Abstraction"], correct: 1 },
+  { text: "Which keyword prevents a variable from being modified after initialization?", options: ["static", "final", "const", "private"], correct: 1 },
+  { text: "Which of these supports multiple inheritance in Java?", options: ["Classes", "Constructors", "Interfaces", "Objects"], correct: 2 },
+  { text: "What is the size of the int data type in Java?", options: ["2 bits", "8 bits", "16 bits", "32 bits"], correct: 3 },
+  { text: "Which exception occurs when dividing an integer by zero?", options: ["NullPointerException", "ArithmeticException", "IOException", "ArrayIndexOutOfBoundsException"], correct: 1 },
+  { text: "Which keyword is used to handle exceptions?", options: ["try", "catch", "finally", "All of the above"], correct: 3 },
+  { text: "Which package is automatically imported in every Java program?", options: ["java.util", "java.io", "java.lang", "java.net"], correct: 2 },
+  { text: "Which operator is used to compare two values for equality?", options: ["=", "==", "!=", "==="], correct: 1 },
+  { text: "Which collection does not allow duplicate elements?", options: ["ArrayList", "LinkedList", "HashSet", "Vector"], correct: 2 },
+  { text: "What is the output of int x = 5; System.out.println(x++);?", options: ["4", "5", "6", "Error"], correct: 1 },
+  { text: "Which keyword refers to the current object in Java?", options: ["super", "this", "self", "current"], correct: 1 },
+  { text: "Which of the following is used to achieve runtime polymorphism in Java?", options: ["Method Overloading", "Method Overriding", "Constructor Overloading", "Static Methods"], correct: 1 },
+  { text: "Which class is the superclass of all Java classes?", options: ["String", "Main", "Object", "Class"], correct: 2 },
+  { text: "What is the output of 10 % 3?", options: ["1", "2", "3", "0"], correct: 0 }
 ];
 
 const cleanName = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 24);
