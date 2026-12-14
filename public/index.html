@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Arena | Multiplayer Quiz</title>
-  <link rel="stylesheet" href="/style.css?v=20261214d" />
+  <link rel="stylesheet" href="/style.css?v=20261214e" />
 </head>
 <body>
   <main class="shell">
@@ -36,19 +36,27 @@
           <input id="joinCode" maxlength="6" placeholder="e.g. A1B2C3" />
           <label for="playerName">Your name</label>
           <input id="playerName" maxlength="24" placeholder="Enter your name" />
-          <label for="playerIcon">Choose the sticker</label>
-          <select id="playerIcon">
-            <option value="star">⭐ Star</option>
-            <option value="rocket">🚀 Rocket</option>
-            <option value="fox">🦊 Fox</option>
-            <option value="panda">🐼 Panda</option>
-            <option value="lion">🦁 Lion</option>
-            <option value="dragon">🐲 Dragon</option>
-            <option value="lightning">⚡ Lightning</option>
-            <option value="game">🎮 Game</option>
-            <option value="trophy">🏆 Trophy</option>
-            <option value="diamond">💎 Diamond</option>
-          </select>
+          <label id="playerIconLabel" for="iconDropdownButton">Choose the sticker</label>
+          <input id="playerIcon" type="hidden" value="star" />
+          <div class="sticker-dropdown">
+            <button id="iconDropdownButton" class="sticker-dropdown-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="playerIconLabel iconDropdownValue">
+              <img id="iconDropdownImage" src="/stickers/star.png" alt="" />
+              <span id="iconDropdownValue">Star</span>
+              <b aria-hidden="true">⌄</b>
+            </button>
+            <div id="iconDropdownMenu" class="sticker-dropdown-menu" role="listbox" aria-label="Sticker choices">
+              <button type="button" role="option" data-icon="star"><img src="/stickers/star.png" alt="" /><span>Star</span></button>
+              <button type="button" role="option" data-icon="rocket"><img src="/stickers/rocket.png" alt="" /><span>Rocket</span></button>
+              <button type="button" role="option" data-icon="fox"><img src="/stickers/fox.png" alt="" /><span>Fox</span></button>
+              <button type="button" role="option" data-icon="panda"><img src="/stickers/panda.png" alt="" /><span>Panda</span></button>
+              <button type="button" role="option" data-icon="lion"><img src="/stickers/lion.png" alt="" /><span>Lion</span></button>
+              <button type="button" role="option" data-icon="dragon"><img src="/stickers/dragon.png" alt="" /><span>Dragon</span></button>
+              <button type="button" role="option" data-icon="lightning"><img src="/stickers/lightning.png" alt="" /><span>Lightning</span></button>
+              <button type="button" role="option" data-icon="game"><img src="/stickers/game.png" alt="" /><span>Game</span></button>
+              <button type="button" role="option" data-icon="trophy"><img src="/stickers/trophy.png" alt="" /><span>Trophy</span></button>
+              <button type="button" role="option" data-icon="diamond"><img src="/stickers/diamond.png" alt="" /><span>Diamond</span></button>
+            </div>
+          </div>
           <button id="joinBtn" class="btn secondary">Join room</button>
         </article>
       </div>
@@ -117,6 +125,6 @@
     <div id="toast" class="toast hidden"></div>
   </main>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=20261214d"></script>
+  <script src="/app.js?v=20261214e"></script>
 </body>
 </html>

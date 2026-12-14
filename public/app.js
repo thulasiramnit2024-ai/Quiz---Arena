@@ -12,6 +12,30 @@ function showLevelIntro(level){
   levelIntroTimer=setTimeout(()=>$("levelIntro").classList.add("hidden"),1800);
 }
 const iconSrc = icon => `/stickers/${ICON_FILES[icon] || "star"}.png`;
+function setupStickerDropdown(){
+  const button=$("iconDropdownButton"), menu=$("iconDropdownMenu"), value=$("playerIcon");
+  const setOpen=open=>{menu.classList.toggle("open",open);button.setAttribute("aria-expanded",String(open));};
+  button.onclick=()=>setOpen(!menu.classList.contains("open"));
+  menu.querySelectorAll("[data-icon]").forEach(option=>{
+    option.onclick=()=>{
+      const icon=option.dataset.icon;
+      value.value=icon;
+      $("iconDropdownImage").src=iconSrc(icon);
+      $("iconDropdownValue").textContent=option.querySelector("span").textContent;
+      menu.querySelectorAll("[aria-selected]").forEach(item=>item.removeAttribute("aria-selected"));
+      option.setAttribute("aria-selected","true");
+      setOpen(false);
+      button.focus();
+    };
+  });
+  document.addEventListener("click",event=>{
+    if(!event.target.closest(".sticker-dropdown"))setOpen(false);
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape")setOpen(false);
+  });
+}
+setupStickerDropdown();
 function renderPlayers(players, capacity){ $("participantCount").textContent=`${players.length} / ${capacity}`; $("participantList").innerHTML=players.length?players.map(p=>`<div class="person"><span class="avatar"><img src="${iconSrc(p.icon)}" alt="" /></span><span class="person-name">${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants to join…</p>'; $("startBtn").disabled=!players.length; renderStickerCloud("hostStickerCloud",players); }
 function renderStickerCloud(id, players){ const cloud=$(id); if(!cloud)return; cloud.innerHTML=players.length?players.map((p,i)=>`<div class="sticker ${p.answered?"answered":""} ${p.correct===true?"correct":p.correct===false?"wrong":""}" style="--i:${i}"><img src="${iconSrc(p.icon)}" alt="" /><span>${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants…</p>'; }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
