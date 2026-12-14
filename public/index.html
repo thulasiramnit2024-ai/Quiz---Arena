@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Arena | Multiplayer Quiz</title>
-  <link rel="stylesheet" href="/style.css?v=20261214c" />
+  <link rel="stylesheet" href="/style.css?v=20261214d" />
 </head>
 <body>
   <main class="shell">
@@ -36,19 +36,19 @@
           <input id="joinCode" maxlength="6" placeholder="e.g. A1B2C3" />
           <label for="playerName">Your name</label>
           <input id="playerName" maxlength="24" placeholder="Enter your name" />
-          <label>Favourite PNG sticker</label>
-          <div id="playerIcon" class="icon-picker">
-            <label><input type="radio" name="playerIcon" value="star" checked /><img src="/stickers/star.png" alt="Star sticker" /><span>Star</span></label>
-            <label><input type="radio" name="playerIcon" value="rocket" /><img src="/stickers/rocket.png" alt="Rocket sticker" /><span>Rocket</span></label>
-            <label><input type="radio" name="playerIcon" value="fox" /><img src="/stickers/fox.png" alt="Fox sticker" /><span>Fox</span></label>
-            <label><input type="radio" name="playerIcon" value="panda" /><img src="/stickers/panda.png" alt="Panda sticker" /><span>Panda</span></label>
-            <label><input type="radio" name="playerIcon" value="lion" /><img src="/stickers/lion.png" alt="Lion sticker" /><span>Lion</span></label>
-            <label><input type="radio" name="playerIcon" value="dragon" /><img src="/stickers/dragon.png" alt="Dragon sticker" /><span>Dragon</span></label>
-            <label><input type="radio" name="playerIcon" value="lightning" /><img src="/stickers/lightning.png" alt="Lightning sticker" /><span>Lightning</span></label>
-            <label><input type="radio" name="playerIcon" value="game" /><img src="/stickers/game.png" alt="Game sticker" /><span>Game</span></label>
-            <label><input type="radio" name="playerIcon" value="trophy" /><img src="/stickers/trophy.png" alt="Trophy sticker" /><span>Trophy</span></label>
-            <label><input type="radio" name="playerIcon" value="diamond" /><img src="/stickers/diamond.png" alt="Diamond sticker" /><span>Diamond</span></label>
-          </div>
+          <label for="playerIcon">Choose the sticker</label>
+          <select id="playerIcon">
+            <option value="star">⭐ Star</option>
+            <option value="rocket">🚀 Rocket</option>
+            <option value="fox">🦊 Fox</option>
+            <option value="panda">🐼 Panda</option>
+            <option value="lion">🦁 Lion</option>
+            <option value="dragon">🐲 Dragon</option>
+            <option value="lightning">⚡ Lightning</option>
+            <option value="game">🎮 Game</option>
+            <option value="trophy">🏆 Trophy</option>
+            <option value="diamond">💎 Diamond</option>
+          </select>
           <button id="joinBtn" class="btn secondary">Join room</button>
         </article>
       </div>
@@ -117,6 +117,6 @@
     <div id="toast" class="toast hidden"></div>
   </main>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=20261214c"></script>
+  <script src="/app.js?v=20261214d"></script>
 </body>
 </html>
