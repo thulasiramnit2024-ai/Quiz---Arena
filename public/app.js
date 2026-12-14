@@ -90,7 +90,18 @@ socket.on("question-result",data=>{
   clearInterval(timerInterval);$("resultEyebrow").textContent=`LEVEL ${data.level} • QUESTION ${data.levelQuestion} COMPLETE`;$("resultTitle").textContent=data.final?"Final question leaderboard":"Question leaderboard";$("correctAnswer").textContent=`Correct answer: ${String.fromCharCode(65+data.correctOption)}. ${data.correctText}`;$("leaderboardHeading").textContent=`Standings after Level ${data.level} Question ${data.levelQuestion}`;renderAnswerStats(data.answerStats);renderLeaderboard(data.leaderboard);
   $("nextBtn").classList.toggle("hidden",role!=="host"||data.final);$("waitingHost").classList.toggle("hidden",role==="host"||data.final);$("homeAfter").classList.toggle("hidden",!data.final);show("resultView");
 });
-socket.on("final-result",data=>{ $("resultEyebrow").textContent="QUIZ FINISHED";$("resultTitle").textContent="Final leaderboard";$("correctAnswer").textContent="All 45 questions are complete. Congratulations to everyone who played!";$("leaderboardHeading").textContent="Overall rankings";renderLeaderboard(data.leaderboard);$("nextBtn").classList.add("hidden");$("waitingHost").classList.add("hidden");$("homeAfter").classList.remove("hidden");});
+socket.on("final-result",data=>{
+  $("resultEyebrow").textContent="QUIZ FINISHED";
+  $("resultTitle").textContent="Final leaderboard";
+  $("correctAnswer").textContent="All 45 questions are complete. Congratulations to everyone who played!";
+  $("leaderboardHeading").textContent=`Overall rankings · ${data.participantCount ?? data.leaderboard.length} participants`;
+  $("answerStats").innerHTML="";
+  renderLeaderboard(data.leaderboard);
+  $("nextBtn").classList.add("hidden");
+  $("waitingHost").classList.add("hidden");
+  $("homeAfter").classList.remove("hidden");
+  show("resultView");
+});
 function renderAnswerStats(stats){
   const row = (label, count, score, percent, players, className) => {
     const marker = players[0] ? `<img class="stat-marker" src="${iconSrc(players[0].icon)}" alt="" />` : "";

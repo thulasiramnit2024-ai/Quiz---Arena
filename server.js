@@ -9,6 +9,16 @@ const server = http.createServer(app);
 const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 const rooms = new Map();
+const ROOM_CODE_PREFIX = "45";
+const ROOM_CODE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+function generateRoomCode() {
+  let suffix = "";
+  for (let i = 0; i < 4; i++) {
+    suffix += ROOM_CODE_ALPHABET[crypto.randomInt(ROOM_CODE_ALPHABET.length)];
+  }
+  return ROOM_CODE_PREFIX + suffix;
+}
 
 app.use(express.static("public", {
   maxAge: 0,
@@ -170,7 +180,11 @@ function endQuestion(room) {
   if (qIndex === QUESTIONS.length - 1) {
     room.status = "finished";
     setTimeout(() => {
-      io.to(room.code).emit("final-result", { leaderboard: rankings(room, false) });
+      const leaderboard = rankings(room, false);
+      io.to(room.code).emit("final-result", {
+        leaderboard,
+        participantCount: leaderboard.length
+      });
     }, 1800);
   }
 }
@@ -192,7 +206,7 @@ io.on("connection", socket => {
   socket.on("create-room", async ({ capacity }, callback) => {
     const max = Math.max(1, Math.min(500, Number(capacity) || 30));
     let code;
-    do { code = crypto.randomBytes(3).toString("hex").toUpperCase(); } while (rooms.has(code));
+    do { code = generateRoomCode(); } while (rooms.has(code));
     const room = {
       code, capacity: max, hostId: socket.id, players: new Map(),
       status: "lobby", questionIndex: 0, timer: null
