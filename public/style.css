@@ -185,6 +185,15 @@ select {
   color: transparent;
 }
 
+.heading-star {
+  display: inline-block;
+  margin: 0 .03em;
+  color: #f6a8e8;
+  -webkit-text-fill-color: #f6a8e8;
+  text-shadow: 0 0 18px rgba(246, 168, 232, .72);
+  transform: translateY(-.02em);
+}
+
 .hero h1 span {
   display: block;
   margin-top: 8px;
