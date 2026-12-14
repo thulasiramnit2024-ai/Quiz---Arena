@@ -10,7 +10,14 @@ const io = new Server(server);
 const PORT = process.env.PORT || 3000;
 const rooms = new Map();
 
-app.use(express.static("public"));
+app.use(express.static("public", {
+  maxAge: 0,
+  setHeaders(res) {
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+  }
+}));
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 const QUESTIONS = [
