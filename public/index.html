@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Arena | Multiplayer Quiz</title>
-  <link rel="stylesheet" href="/style.css?v=20261214b" />
+  <link rel="stylesheet" href="/style.css?v=20261214c" />
 </head>
 <body>
   <main class="shell">
@@ -52,7 +52,7 @@
           <button id="joinBtn" class="btn secondary">Join room</button>
         </article>
       </div>
-      <p class="footnote">20 Java questions · 30 seconds per question · Leaderboard after every question</p>
+      <p class="footnote">45 Java questions · 3 levels · 30 seconds per question · Leaderboard after every question</p>
     </section>
 
     <section id="hostView" class="view hidden">
@@ -88,7 +88,7 @@
     <section id="quizView" class="view hidden">
       <div class="quiz-top"><span class="room-tag" id="quizRoom"></span><span class="timer" id="timer">30s</span></div>
       <div class="progress"><div id="progressFill"></div></div>
-      <div class="question-meta"><span id="questionNumber">QUESTION 1 OF 4</span><span id="answeredCount">0 answered</span></div>
+      <div class="question-meta"><span id="questionNumber">LEVEL 1 • QUESTION 1 OF 15</span><span id="answeredCount">0 answered</span></div>
       <article class="panel question-panel">
         <h1 id="questionText"></h1>
         <div id="options" class="options"></div>
@@ -109,9 +109,14 @@
         <button id="homeAfter" class="btn secondary hidden" data-home>Back to home</button>
       </article>
     </section>
+    <div id="levelIntro" class="level-intro hidden" aria-live="assertive">
+      <p>WELCOME TO</p>
+      <h2 id="levelIntroText">LEVEL 1</h2>
+      <span>15 QUESTIONS</span>
+    </div>
     <div id="toast" class="toast hidden"></div>
   </main>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=20261214b"></script>
+  <script src="/app.js?v=20261214c"></script>
 </body>
 </html>

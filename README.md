@@ -1,13 +1,13 @@
 # Quiz Arena — Multiplayer Quiz Website
 
-A real-time quiz room app with QR-code joining, a host lobby, 20 Java questions, a leaderboard after each question, and a final leaderboard.
+A real-time quiz room app with QR-code joining, a host lobby, 45 Java questions across three 15-question levels, a leaderboard after each question, and a final leaderboard.
 
 ## Features
 - Host creates a room and sets the maximum participant count (1–500).
 - Generates a unique six-character room code, QR code, and shareable invite link.
 - Participants scan the QR code or open the invite link, enter their names, and join the lobby.
 - Host sees the live participant list and starts the quiz.
-- 20 Java questions, 30 seconds each.
+- 45 Java questions across three levels, 15 questions per level, 30 seconds each.
 - Answers are automatically closed when each question timer expires.
 - A question-wise leaderboard appears after every question.
 - Final leaderboard sorts by correct answers, then total answer time (fastest first).

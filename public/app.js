@@ -1,10 +1,16 @@
 const socket = io();
 const $ = id => document.getElementById(id);
 const ICON_FILES = { star:"star", rocket:"rocket", fox:"fox", panda:"panda", lion:"lion", dragon:"dragon", lightning:"lightning", game:"game", trophy:"trophy", diamond:"diamond" };
-let role = null, roomCode = null, playerName = null, selectedChoice = null, timerInterval = null, secondsLeft = 30;
+let role = null, roomCode = null, playerName = null, selectedChoice = null, timerInterval = null, secondsLeft = 30, levelIntroTimer = null;
 const views = ["homeView","hostView","playerView","quizView","resultView"];
 function show(id){ views.forEach(v => $(v).classList.toggle("hidden",v!==id)); }
 function toast(message){ $("toast").textContent=message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),2800); }
+function showLevelIntro(level){
+  clearTimeout(levelIntroTimer);
+  $("levelIntroText").textContent=`LEVEL ${level}`;
+  $("levelIntro").classList.remove("hidden");
+  levelIntroTimer=setTimeout(()=>$("levelIntro").classList.add("hidden"),1800);
+}
 const iconSrc = icon => `/stickers/${ICON_FILES[icon] || "star"}.png`;
 function renderPlayers(players, capacity){ $("participantCount").textContent=`${players.length} / ${capacity}`; $("participantList").innerHTML=players.length?players.map(p=>`<div class="person"><span class="avatar"><img src="${iconSrc(p.icon)}" alt="" /></span><span class="person-name">${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants to join…</p>'; $("startBtn").disabled=!players.length; renderStickerCloud("hostStickerCloud",players); }
 function renderStickerCloud(id, players){ const cloud=$(id); if(!cloud)return; cloud.innerHTML=players.length?players.map((p,i)=>`<div class="sticker ${p.answered?"answered":""} ${p.correct===true?"correct":p.correct===false?"wrong":""}" style="--i:${i}"><img src="${iconSrc(p.icon)}" alt="" /><span>${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants…</p>'; }
@@ -20,21 +26,22 @@ document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{location.href
 const params=new URLSearchParams(location.search);if(params.get("join")){$("joinCode").value=params.get("join").toUpperCase();$("playerName").focus();}
 socket.on("lobby-update",data=>{if(role==="host"&&data.code===roomCode)renderPlayers(data.participants,data.capacity);});
 socket.on("question-start",data=>{
-  selectedChoice=null;secondsLeft=30;$("quizRoom").textContent=`ROOM ${roomCode}`;$("questionNumber").textContent=`QUESTION ${data.question.number} OF ${data.question.total}`;$("questionText").textContent=data.question.text;$("answeredCount").textContent="0 answered";$("answerStatus").textContent="";$("submitBtn").disabled=true;
+  selectedChoice=null;secondsLeft=30;$("quizRoom").textContent=`ROOM ${roomCode}`;$("questionNumber").textContent=`LEVEL ${data.question.level} • QUESTION ${data.question.number} OF ${data.question.total}`;$("questionText").textContent=data.question.text;$("answeredCount").textContent="0 answered";$("answerStatus").textContent="";$("submitBtn").disabled=true;
   $("options").innerHTML=data.question.options.map((o,i)=>`<button class="option" data-choice="${i}">${String.fromCharCode(65+i)}. ${escapeHtml(o)}</button>`).join("");
   document.querySelectorAll(".option").forEach(b=>b.onclick=()=>{if($("submitBtn").disabled&&selectedChoice!==null)return;selectedChoice=Number(b.dataset.choice);document.querySelectorAll(".option").forEach(x=>x.classList.toggle("selected",x===b));$("submitBtn").disabled=false;});
   $("submitBtn").onclick=()=>{if(selectedChoice===null)return;socket.emit("submit-answer",{choice:selectedChoice},res=>{if(!res.ok)return toast(res.message);$("submitBtn").disabled=true;document.querySelectorAll(".option").forEach(b=>b.disabled=true);$("answerStatus").textContent=res.message;});};
   if(role==="host"){show("hostView");toast(`Question ${data.question.number} has started for all participants.`);}else show("quizView");
   renderStickerCloud("hostStickerCloud",data.participants);
   renderStickerCloud("quizStickerCloud",data.participants);
-  clearInterval(timerInterval);const start=Date.now();timerInterval=setInterval(()=>{secondsLeft=Math.max(0,30-Math.floor((Date.now()-start)/1000));$("timer").textContent=`${secondsLeft}s`;$("progressFill").style.width=`${secondsLeft/30*100}%`;if(secondsLeft<=0)clearInterval(timerInterval);},150);
+  if(data.question.number===1)showLevelIntro(data.question.level);
+  clearInterval(timerInterval);const start=data.startedAt||Date.now();timerInterval=setInterval(()=>{secondsLeft=Math.max(0,30-Math.floor((Date.now()-start)/1000));$("timer").textContent=`${secondsLeft}s`;$("progressFill").style.width=`${secondsLeft/30*100}%`;if(secondsLeft<=0)clearInterval(timerInterval);},150);
 });
 socket.on("answer-count",data=>{$("answeredCount").textContent=`${data.answered} / ${data.total} answered`;renderStickerCloud("hostStickerCloud",data.players);renderStickerCloud("quizStickerCloud",data.players);});
 socket.on("question-result",data=>{
-  clearInterval(timerInterval);$("resultEyebrow").textContent=`QUESTION ${data.questionNumber} COMPLETE`;$("resultTitle").textContent=data.final?"Final question leaderboard":"Question leaderboard";$("correctAnswer").textContent=`Correct answer: ${String.fromCharCode(65+data.correctOption)}. ${data.correctText}`;$("leaderboardHeading").textContent=`Standings after Question ${data.questionNumber}`;renderAnswerStats(data.answerStats);renderLeaderboard(data.leaderboard);
+  clearInterval(timerInterval);$("resultEyebrow").textContent=`LEVEL ${data.level} • QUESTION ${data.levelQuestion} COMPLETE`;$("resultTitle").textContent=data.final?"Final question leaderboard":"Question leaderboard";$("correctAnswer").textContent=`Correct answer: ${String.fromCharCode(65+data.correctOption)}. ${data.correctText}`;$("leaderboardHeading").textContent=`Standings after Level ${data.level} Question ${data.levelQuestion}`;renderAnswerStats(data.answerStats);renderLeaderboard(data.leaderboard);
   $("nextBtn").classList.toggle("hidden",role!=="host"||data.final);$("waitingHost").classList.toggle("hidden",role==="host"||data.final);$("homeAfter").classList.toggle("hidden",!data.final);show("resultView");
 });
-socket.on("final-result",data=>{ $("resultEyebrow").textContent="QUIZ FINISHED";$("resultTitle").textContent="Final leaderboard";$("correctAnswer").textContent="All 20 questions are complete. Congratulations to everyone who played!";$("leaderboardHeading").textContent="Overall rankings";renderLeaderboard(data.leaderboard);$("nextBtn").classList.add("hidden");$("waitingHost").classList.add("hidden");$("homeAfter").classList.remove("hidden");});
+socket.on("final-result",data=>{ $("resultEyebrow").textContent="QUIZ FINISHED";$("resultTitle").textContent="Final leaderboard";$("correctAnswer").textContent="All 45 questions are complete. Congratulations to everyone who played!";$("leaderboardHeading").textContent="Overall rankings";renderLeaderboard(data.leaderboard);$("nextBtn").classList.add("hidden");$("waitingHost").classList.add("hidden");$("homeAfter").classList.remove("hidden");});
 function renderAnswerStats(stats){
   const row = (label, count, score, percent, players, className) => {
     const marker = players[0] ? `<img class="stat-marker" src="${iconSrc(players[0].icon)}" alt="" />` : "";

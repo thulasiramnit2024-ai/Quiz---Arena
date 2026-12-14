@@ -40,14 +40,48 @@ const QUESTIONS = [
   { text: "Which keyword refers to the current object in Java?", options: ["super", "this", "self", "current"], correct: 1 },
   { text: "Which of the following is used to achieve runtime polymorphism in Java?", options: ["Method Overloading", "Method Overriding", "Constructor Overloading", "Static Methods"], correct: 1 },
   { text: "Which class is the superclass of all Java classes?", options: ["String", "Main", "Object", "Class"], correct: 2 },
-  { text: "What is the output of 10 % 3?", options: ["1", "2", "3", "0"], correct: 0 }
+  { text: "What is the output of 10 % 3?", options: ["1", "2", "3", "0"], correct: 0 },
+  { text: "Which keyword is used to define an abstract class in Java?", options: ["static", "abstract", "final", "interface"], correct: 1 },
+  { text: "What is the output of a > b ? a : b when a = 10 and b = 20?", options: ["10", "20", "true", "false"], correct: 1 },
+  { text: "Which constructor is automatically provided by Java if no constructor is declared?", options: ["Parameterized constructor", "Copy constructor", "Default constructor", "Static constructor"], correct: 2 },
+  { text: "Which access modifier provides the widest visibility?", options: ["private", "protected", "default", "public"], correct: 3 },
+  { text: "Which keyword is used to call the parent class constructor?", options: ["this", "super", "parent", "extends"], correct: 1 },
+  { text: "Which of the following classes is immutable in Java?", options: ["StringBuilder", "ArrayList", "String", "HashMap"], correct: 2 },
+  { text: "What is the output of \"Java\".length()?", options: ["3", "4", "5", "6"], correct: 1 },
+  { text: "Which loop executes its body at least once?", options: ["for", "while", "do-while", "enhanced for"], correct: 2 },
+  { text: "Which interface is used to sort objects based on their natural ordering?", options: ["Comparator", "Comparable", "Serializable", "Cloneable"], correct: 1 },
+  { text: "Which keyword is used to implement an interface in Java?", options: ["extends", "inherits", "implements", "interface"], correct: 2 },
+  { text: "What is the output of ++x when x = 7?", options: ["6", "7", "8", "9"], correct: 2 },
+  { text: "Which class is commonly used for dynamically growing arrays in Java?", options: ["Array", "ArrayList", "String", "HashSet"], correct: 1 },
+  { text: "Which method converts a string into an integer?", options: ["Integer.parseInt()", "Integer.toString()", "String.valueOf()", "Integer.convert()"], correct: 0 },
+  { text: "Which keyword is used to declare a class-level variable shared by all objects?", options: ["final", "static", "private", "volatile"], correct: 1 },
+  { text: "Which exception occurs when accessing an invalid array index?", options: ["IOException", "ArithmeticException", "ArrayIndexOutOfBoundsException", "ClassNotFoundException"], correct: 2 },
+  { text: "What is the output of arr[2] for {10, 20, 30, 40}?", options: ["10", "20", "30", "40"], correct: 2 },
+  { text: "Which method is called automatically when an object is created?", options: ["main()", "start()", "constructor", "finalize()"], correct: 2 },
+  { text: "Which collection stores key-value pairs in Java?", options: ["HashSet", "ArrayList", "HashMap", "LinkedList"], correct: 2 },
+  { text: "Which keyword is used to prevent a method from being overridden?", options: ["static", "final", "abstract", "transient"], correct: 1 },
+  { text: "What is the output of 15 / 4 with integer operands?", options: ["3.75", "3", "4", "2"], correct: 1 },
+  { text: "Which of the following is a checked exception in Java?", options: ["NullPointerException", "ArithmeticException", "IOException", "ArrayIndexOutOfBoundsException"], correct: 2 },
+  { text: "Which keyword is used to create a constant-like variable in Java?", options: ["const", "final", "static", "fixed"], correct: 1 },
+  { text: "What is the output of \"Programming\".charAt(0)?", options: ["P", "r", "g", "m"], correct: 0 },
+  { text: "Which Java feature allows the same method call to behave differently depending on the object?", options: ["Encapsulation", "Runtime Polymorphism", "Compilation", "Data Hiding"], correct: 1 },
+  { text: "Which keyword is used to explicitly throw an exception in Java?", options: ["throws", "catch", "throw", "try"], correct: 2 }
 ];
 
 const cleanName = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 24);
 const ICONS = ["star", "rocket", "fox", "panda", "lion", "dragon", "lightning", "game", "trophy", "diamond"];
 const cleanIcon = value => ICONS.includes(String(value)) ? String(value) : "star";
 const QUESTION_TIME_MS = 30000;
-const publicQuestion = (q, index) => ({ number: index + 1, total: QUESTIONS.length, text: q.text, options: q.options });
+const LEVEL_SIZE = 15;
+const publicQuestion = (q, index) => ({
+  number: index % LEVEL_SIZE + 1,
+  total: LEVEL_SIZE,
+  level: Math.floor(index / LEVEL_SIZE) + 1,
+  globalNumber: index + 1,
+  globalTotal: QUESTIONS.length,
+  text: q.text,
+  options: q.options
+});
 
 function roomSnapshot(room) {
   return {
@@ -125,6 +159,8 @@ function endQuestion(room) {
   }
   io.to(room.code).emit("question-result", {
     questionNumber: qIndex + 1,
+    level: Math.floor(qIndex / LEVEL_SIZE) + 1,
+    levelQuestion: qIndex % LEVEL_SIZE + 1,
     correctOption: correctAnswer,
     correctText: QUESTIONS[qIndex].options[correctAnswer],
     leaderboard: rankings(room, true),
@@ -146,6 +182,7 @@ function startQuestion(room) {
   io.to(room.code).emit("question-start", {
     question: publicQuestion(QUESTIONS[room.questionIndex], room.questionIndex),
     durationMs: QUESTION_TIME_MS,
+    startedAt: room.questionStartedAt,
     participants: roomSnapshot(room).participants
   });
   room.timer = setTimeout(() => endQuestion(room), QUESTION_TIME_MS);
