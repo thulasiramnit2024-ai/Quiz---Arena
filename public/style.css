@@ -239,6 +239,11 @@ select {
   backdrop-filter: blur(16px);
 }
 
+.join-panel {
+  z-index: 5;
+  overflow: visible;
+}
+
 .panel::before {
   content: "";
   position: absolute;
@@ -358,8 +363,11 @@ select:focus {
   display: none;
   grid-template-columns: repeat(2, 1fr);
   gap: 7px;
-  max-height: 300px;
+  height: 240px;
+  max-height: 240px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   padding: 10px;
   border: 1px solid rgba(188, 165, 255, .28);
   border-radius: 14px;
