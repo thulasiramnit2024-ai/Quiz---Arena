@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Arena | Multiplayer Quiz</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">Q</span><span>QUIZ ARENA</span></div>
+      <span class="live-pill"><i></i> MULTIPLAYER</span>
+    </header>
+
+    <section id="homeView" class="view">
+      <div class="hero">
+        <p class="eyebrow">REAL-TIME KNOWLEDGE CHALLENGE</p>
+        <h1>Play together.<br><span>Climb the leaderboard.</span></h1>
+        <p class="sub">Create a room, share its QR code, and compete with participants in real time.</p>
+      </div>
+      <div class="choice-grid">
+        <article class="panel">
+          <div class="panel-icon">＋</div>
+          <h2>Host a quiz</h2>
+          <p>Create a room and invite participants using a QR code or room link.</p>
+          <label for="capacity">Maximum participants</label>
+          <input id="capacity" type="number" min="1" max="500" value="30" />
+          <button id="createBtn" class="btn primary">Create quiz room</button>
+        </article>
+        <article class="panel">
+          <div class="panel-icon">↗</div>
+          <h2>Join a quiz</h2>
+          <p>Enter the room code shared by your host and get ready to play.</p>
+          <label for="joinCode">Room code</label>
+          <input id="joinCode" maxlength="6" placeholder="e.g. A1B2C3" />
+          <label for="playerName">Your name</label>
+          <input id="playerName" maxlength="24" placeholder="Enter your name" />
+          <button id="joinBtn" class="btn secondary">Join room</button>
+        </article>
+      </div>
+      <p class="footnote">4 questions · 15 seconds per question · Leaderboard after every question</p>
+    </section>
+
+    <section id="hostView" class="view hidden">
+      <button class="back" data-home>← Home</button>
+      <div class="section-head"><p class="eyebrow">HOST CONTROL ROOM</p><h1>Your quiz room is ready</h1><p>Share the QR code or room link with your participants.</p></div>
+      <div class="host-grid">
+        <article class="panel qr-panel">
+          <img id="qrImage" alt="QR code to join quiz" />
+          <h2>Scan to join</h2>
+          <div class="room-code" id="hostCode"></div>
+          <a id="joinLink" class="link" target="_blank" rel="noopener">Open participant link ↗</a>
+          <button id="copyLink" class="btn secondary">Copy invite link</button>
+        </article>
+        <article class="panel lobby-panel">
+          <div class="lobby-title"><div><p class="eyebrow">WAITING LOBBY</p><h2>Participants</h2></div><span class="count" id="participantCount">0 / 30</span></div>
+          <div id="participantList" class="participant-list"><p class="muted">Waiting for participants to join…</p></div>
+          <button id="startBtn" class="btn primary" disabled>Start quiz</button>
+          <p class="muted small">Starting the quiz locks the room. New participants cannot join after it begins.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="playerView" class="view hidden">
+      <div class="player-top"><span class="room-tag" id="playerRoom"></span><span class="muted">Waiting for host to start…</span></div>
+      <div class="panel player-wait">
+        <div class="waiting-orbit">Q</div><h1>You're in!</h1><p id="welcomeName"></p>
+        <p class="muted">Keep this page open. Your question will appear here when the host starts.</p>
+        <div class="waiting-note">You will see the leaderboard after every question.</div>
+      </div>
+    </section>
+
+    <section id="quizView" class="view hidden">
+      <div class="quiz-top"><span class="room-tag" id="quizRoom"></span><span class="timer" id="timer">15s</span></div>
+      <div class="progress"><div id="progressFill"></div></div>
+      <div class="question-meta"><span id="questionNumber">QUESTION 1 OF 4</span><span id="answeredCount">0 answered</span></div>
+      <article class="panel question-panel">
+        <h1 id="questionText"></h1>
+        <div id="options" class="options"></div>
+        <button id="submitBtn" class="btn primary" disabled>Submit answer</button>
+        <p id="answerStatus" class="muted small"></p>
+      </article>
+    </section>
+
+    <section id="resultView" class="view hidden">
+      <div class="section-head"><p class="eyebrow" id="resultEyebrow">QUESTION COMPLETE</p><h1 id="resultTitle">Question leaderboard</h1><p id="correctAnswer"></p></div>
+      <article class="panel leaderboard-panel">
+        <div class="leaderboard-head"><h2 id="leaderboardHeading">Current standings</h2><span class="muted small">Correct answers · Faster time wins ties</span></div>
+        <div id="leaderboardRows"></div>
+        <button id="nextBtn" class="btn primary hidden">Continue to next question</button>
+        <p id="waitingHost" class="muted small hidden">Waiting for the host to continue…</p>
+        <button id="homeAfter" class="btn secondary hidden" data-home>Back to home</button>
+      </article>
+    </section>
+    <div id="toast" class="toast hidden"></div>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

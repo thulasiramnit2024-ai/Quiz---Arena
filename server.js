@@ -1,0 +1,185 @@
+const express = require("express");
+const http = require("http");
+const QRCode = require("qrcode");
+const { Server } = require("socket.io");
+const crypto = require("crypto");
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+const PORT = process.env.PORT || 3000;
+const rooms = new Map();
+
+app.use(express.static("public"));
+app.get("/health", (_req, res) => res.json({ ok: true }));
+
+const QUESTIONS = [
+  { text: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], correct: 1 },
+  { text: "What is the capital of Japan?", options: ["Seoul", "Beijing", "Tokyo", "Bangkok"], correct: 2 },
+  { text: "How many sides does a hexagon have?", options: ["Five", "Six", "Seven", "Eight"], correct: 1 },
+  { text: "Which gas do plants absorb from the atmosphere?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"], correct: 2 }
+];
+
+const cleanName = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 24);
+const publicQuestion = (q, index) => ({ number: index + 1, total: QUESTIONS.length, text: q.text, options: q.options });
+
+function roomSnapshot(room) {
+  return {
+    code: room.code,
+    capacity: room.capacity,
+    participantCount: room.players.size,
+    status: room.status,
+    questionIndex: room.questionIndex,
+    participants: [...room.players.values()].map(p => ({ id: p.id, name: p.name }))
+  };
+}
+
+function rankings(room, questionOnly = false) {
+  const rows = [...room.players.values()].map(p => ({
+    name: p.name,
+    score: questionOnly ? p.questionScores.reduce((a, b) => a + b, 0) : p.score,
+    correct: questionOnly ? p.questionScores.filter(Boolean).length : p.score,
+    elapsed: questionOnly ? p.questionTimes.reduce((a, b) => a + (b ?? 0), 0) : p.totalTime,
+    answered: questionOnly ? p.questionScores.length : p.answers.length
+  }));
+  rows.sort((a, b) => b.score - a.score || a.elapsed - b.elapsed || a.name.localeCompare(b.name));
+  return rows.map((r, i) => ({ rank: i + 1, ...r }));
+}
+
+function broadcastLobby(room) {
+  io.to(room.code).emit("lobby-update", roomSnapshot(room));
+}
+
+function endQuestion(room) {
+  if (room.status !== "question") return;
+  clearTimeout(room.timer);
+  room.status = "question-result";
+  const qIndex = room.questionIndex;
+  const correctAnswer = QUESTIONS[qIndex].correct;
+  for (const player of room.players.values()) {
+    const answer = player.answers[qIndex];
+    if (answer && answer.choice === correctAnswer && !answer.scored) {
+      player.score += 1;
+      player.questionScores[qIndex] = 1;
+      answer.scored = true;
+    } else {
+      player.questionScores[qIndex] = 0;
+    }
+    player.questionTimes[qIndex] = answer ? answer.elapsed : 15000;
+  }
+  io.to(room.code).emit("question-result", {
+    questionNumber: qIndex + 1,
+    correctOption: correctAnswer,
+    correctText: QUESTIONS[qIndex].options[correctAnswer],
+    leaderboard: rankings(room, true),
+    final: qIndex === QUESTIONS.length - 1
+  });
+  if (qIndex === QUESTIONS.length - 1) {
+    room.status = "finished";
+    io.to(room.code).emit("final-result", { leaderboard: rankings(room, false) });
+  }
+}
+
+function startQuestion(room) {
+  if (room.questionIndex >= QUESTIONS.length) return;
+  room.status = "question";
+  room.questionStartedAt = Date.now();
+  io.to(room.code).emit("question-start", {
+    question: publicQuestion(QUESTIONS[room.questionIndex], room.questionIndex),
+    durationMs: 15000
+  });
+  room.timer = setTimeout(() => endQuestion(room), 15000);
+}
+
+io.on("connection", socket => {
+  socket.on("create-room", async ({ capacity }, callback) => {
+    const max = Math.max(1, Math.min(500, Number(capacity) || 30));
+    let code;
+    do { code = crypto.randomBytes(3).toString("hex").toUpperCase(); } while (rooms.has(code));
+    const room = {
+      code, capacity: max, hostId: socket.id, players: new Map(),
+      status: "lobby", questionIndex: 0, timer: null
+    };
+    rooms.set(code, room);
+    socket.join(code);
+    const base = process.env.PUBLIC_URL || `${socket.handshake.headers["x-forwarded-proto"] || "http"}://${socket.handshake.headers.host}`;
+    const joinUrl = `${base}/?join=${code}`;
+    try {
+      const qr = await QRCode.toDataURL(joinUrl, { width: 280, margin: 2 });
+      callback({ ok: true, code, joinUrl, qr, room: roomSnapshot(room) });
+    } catch (e) {
+      callback({ ok: false, message: "Could not create the QR code." });
+    }
+  });
+
+  socket.on("join-room", ({ code, name }, callback) => {
+    code = String(code || "").trim().toUpperCase();
+    name = cleanName(name);
+    const room = rooms.get(code);
+    if (!room) return callback({ ok: false, message: "Room not found. Check the room code." });
+    if (!name) return callback({ ok: false, message: "Please enter your name." });
+    if (room.status !== "lobby") return callback({ ok: false, message: "This quiz has already started." });
+    if (room.players.size >= room.capacity) return callback({ ok: false, message: "This room is full." });
+    if ([...room.players.values()].some(p => p.name.toLowerCase() === name.toLowerCase()))
+      return callback({ ok: false, message: "That name is already taken in this room." });
+    room.players.set(socket.id, {
+      id: socket.id, name, score: 0, answers: [],
+      questionScores: [], questionTimes: [], totalTime: 0
+    });
+    socket.join(code);
+    socket.data.roomCode = code;
+    callback({ ok: true, room: roomSnapshot(room) });
+    broadcastLobby(room);
+  });
+
+  socket.on("host-start", ({ code }, callback) => {
+    const room = rooms.get(String(code || "").toUpperCase());
+    if (!room || room.hostId !== socket.id) return callback({ ok: false, message: "Host permission required." });
+    if (room.players.size < 1) return callback({ ok: false, message: "At least one participant must join." });
+    if (room.status !== "lobby") return callback({ ok: false, message: "Quiz has already started." });
+    room.questionIndex = 0;
+    startQuestion(room);
+    callback({ ok: true });
+  });
+
+  socket.on("submit-answer", ({ choice }, callback) => {
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
+    if (!room || room.status !== "question") return callback({ ok: false, message: "This question is closed." });
+    const player = room.players.get(socket.id);
+    if (!player) return callback({ ok: false, message: "You are not in this room." });
+    const index = room.questionIndex;
+    if (player.answers[index]) return callback({ ok: false, message: "Your answer has already been submitted." });
+    const selected = Number(choice);
+    if (!Number.isInteger(selected) || selected < 0 || selected > 3) return callback({ ok: false, message: "Choose an answer." });
+    const elapsed = Math.min(15000, Date.now() - room.questionStartedAt);
+    player.answers[index] = { choice: selected, elapsed, scored: false };
+    player.totalTime += elapsed;
+    callback({ ok: true, message: "Answer submitted." });
+    io.to(room.code).emit("answer-count", {
+      answered: [...room.players.values()].filter(p => p.answers[index]).length,
+      total: room.players.size
+    });
+  });
+
+  socket.on("host-next", ({ code }, callback) => {
+    const room = rooms.get(String(code || "").toUpperCase());
+    if (!room || room.hostId !== socket.id) return callback({ ok: false, message: "Host permission required." });
+    if (room.status !== "question-result" || room.questionIndex >= QUESTIONS.length - 1)
+      return callback({ ok: false, message: "There is no next question." });
+    room.questionIndex += 1;
+    startQuestion(room);
+    callback({ ok: true });
+  });
+
+  socket.on("disconnect", () => {
+    const code = socket.data.roomCode;
+    const room = rooms.get(code);
+    if (room && room.players.has(socket.id)) {
+      room.players.delete(socket.id);
+      broadcastLobby(room);
+    }
+  });
+});
+
+server.listen(PORT, () => console.log(`Quiz Arena running on port ${PORT}`));
