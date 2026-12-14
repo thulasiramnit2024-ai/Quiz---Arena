@@ -36,10 +36,23 @@
           <input id="joinCode" maxlength="6" placeholder="e.g. A1B2C3" />
           <label for="playerName">Your name</label>
           <input id="playerName" maxlength="24" placeholder="Enter your name" />
+          <label for="playerIcon">Favourite icon</label>
+          <select id="playerIcon">
+            <option value="⭐">⭐ Star</option>
+            <option value="🚀">🚀 Rocket</option>
+            <option value="🦊">🦊 Fox</option>
+            <option value="🐼">🐼 Panda</option>
+            <option value="🦁">🦁 Lion</option>
+            <option value="🐲">🐲 Dragon</option>
+            <option value="⚡">⚡ Lightning</option>
+            <option value="🎮">🎮 Game controller</option>
+            <option value="🏆">🏆 Trophy</option>
+            <option value="💎">💎 Diamond</option>
+          </select>
           <button id="joinBtn" class="btn secondary">Join room</button>
         </article>
       </div>
-      <p class="footnote">4 questions · 15 seconds per question · Leaderboard after every question</p>
+      <p class="footnote">4 questions · 30 seconds per question · Leaderboard after every question</p>
     </section>
 
     <section id="hostView" class="view hidden">
@@ -72,7 +85,7 @@
     </section>
 
     <section id="quizView" class="view hidden">
-      <div class="quiz-top"><span class="room-tag" id="quizRoom"></span><span class="timer" id="timer">15s</span></div>
+      <div class="quiz-top"><span class="room-tag" id="quizRoom"></span><span class="timer" id="timer">30s</span></div>
       <div class="progress"><div id="progressFill"></div></div>
       <div class="question-meta"><span id="questionNumber">QUESTION 1 OF 4</span><span id="answeredCount">0 answered</span></div>
       <article class="panel question-panel">

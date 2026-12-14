@@ -21,6 +21,9 @@ const QUESTIONS = [
 ];
 
 const cleanName = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 24);
+const ICONS = ["⭐", "🚀", "🦊", "🐼", "🦁", "🐲", "⚡", "🎮", "🏆", "💎"];
+const cleanIcon = value => ICONS.includes(String(value)) ? String(value) : "⭐";
+const QUESTION_TIME_MS = 30000;
 const publicQuestion = (q, index) => ({ number: index + 1, total: QUESTIONS.length, text: q.text, options: q.options });
 
 function roomSnapshot(room) {
@@ -30,13 +33,14 @@ function roomSnapshot(room) {
     participantCount: room.players.size,
     status: room.status,
     questionIndex: room.questionIndex,
-    participants: [...room.players.values()].map(p => ({ id: p.id, name: p.name }))
+    participants: [...room.players.values()].map(p => ({ id: p.id, name: p.name, icon: p.icon }))
   };
 }
 
 function rankings(room, questionOnly = false) {
   const rows = [...room.players.values()].map(p => ({
     name: p.name,
+    icon: p.icon,
     score: questionOnly ? p.questionScores.reduce((a, b) => a + b, 0) : p.score,
     correct: questionOnly ? p.questionScores.filter(Boolean).length : p.score,
     elapsed: questionOnly ? p.questionTimes.reduce((a, b) => a + (b ?? 0), 0) : p.totalTime,
@@ -65,7 +69,7 @@ function endQuestion(room) {
     } else {
       player.questionScores[qIndex] = 0;
     }
-    player.questionTimes[qIndex] = answer ? answer.elapsed : 15000;
+    player.questionTimes[qIndex] = answer ? answer.elapsed : QUESTION_TIME_MS;
   }
   io.to(room.code).emit("question-result", {
     questionNumber: qIndex + 1,
@@ -88,9 +92,9 @@ function startQuestion(room) {
   room.questionStartedAt = Date.now();
   io.to(room.code).emit("question-start", {
     question: publicQuestion(QUESTIONS[room.questionIndex], room.questionIndex),
-    durationMs: 15000
+    durationMs: QUESTION_TIME_MS
   });
-  room.timer = setTimeout(() => endQuestion(room), 15000);
+  room.timer = setTimeout(() => endQuestion(room), QUESTION_TIME_MS);
 }
 
 io.on("connection", socket => {
@@ -114,7 +118,7 @@ io.on("connection", socket => {
     }
   });
 
-  socket.on("join-room", ({ code, name }, callback) => {
+  socket.on("join-room", ({ code, name, icon }, callback) => {
     code = String(code || "").trim().toUpperCase();
     name = cleanName(name);
     const room = rooms.get(code);
@@ -125,7 +129,7 @@ io.on("connection", socket => {
     if ([...room.players.values()].some(p => p.name.toLowerCase() === name.toLowerCase()))
       return callback({ ok: false, message: "That name is already taken in this room." });
     room.players.set(socket.id, {
-      id: socket.id, name, score: 0, answers: [],
+      id: socket.id, name, icon: cleanIcon(icon), score: 0, answers: [],
       questionScores: [], questionTimes: [], totalTime: 0
     });
     socket.join(code);
@@ -154,7 +158,7 @@ io.on("connection", socket => {
     if (player.answers[index]) return callback({ ok: false, message: "Your answer has already been submitted." });
     const selected = Number(choice);
     if (!Number.isInteger(selected) || selected < 0 || selected > 3) return callback({ ok: false, message: "Choose an answer." });
-    const elapsed = Math.min(15000, Date.now() - room.questionStartedAt);
+    const elapsed = Math.min(QUESTION_TIME_MS, Date.now() - room.questionStartedAt);
     player.answers[index] = { choice: selected, elapsed, scored: false };
     player.totalTime += elapsed;
     callback({ ok: true, message: "Answer submitted." });
