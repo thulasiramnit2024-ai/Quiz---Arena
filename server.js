@@ -72,15 +72,19 @@ function broadcastLobby(room) {
 
 function answerStats(room, questionIndex) {
   const players = [...room.players.values()];
-  const correct = players.filter(p => p.answers[questionIndex]?.choice === QUESTIONS[questionIndex].correct).length;
-  const wrong = players.filter(p => p.answers[questionIndex] && p.answers[questionIndex].choice !== QUESTIONS[questionIndex].correct).length;
-  const unanswered = players.length - correct - wrong;
+  const correctPlayers = players.filter(p => p.answers[questionIndex]?.choice === QUESTIONS[questionIndex].correct).map(p => ({ name: p.name, icon: p.icon }));
+  const wrongPlayers = players.filter(p => p.answers[questionIndex] && p.answers[questionIndex].choice !== QUESTIONS[questionIndex].correct).map(p => ({ name: p.name, icon: p.icon }));
+  const unansweredPlayers = players.filter(p => !p.answers[questionIndex]).map(p => ({ name: p.name, icon: p.icon }));
+  const correct = correctPlayers.length;
+  const wrong = wrongPlayers.length;
+  const unanswered = unansweredPlayers.length;
   const total = players.length || 1;
   return {
     correct, wrong, unanswered, total,
     correctPercent: Math.round(correct / total * 100),
     wrongPercent: Math.round(wrong / total * 100),
-    unansweredPercent: Math.round(unanswered / total * 100)
+    unansweredPercent: Math.round(unanswered / total * 100),
+    correctPlayers, wrongPlayers, unansweredPlayers
   };
 }
 

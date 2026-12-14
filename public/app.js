@@ -35,5 +35,15 @@ socket.on("question-result",data=>{
   $("nextBtn").classList.toggle("hidden",role!=="host"||data.final);$("waitingHost").classList.toggle("hidden",role==="host"||data.final);$("homeAfter").classList.toggle("hidden",!data.final);show("resultView");
 });
 socket.on("final-result",data=>{ $("resultEyebrow").textContent="QUIZ FINISHED";$("resultTitle").textContent="Final leaderboard";$("correctAnswer").textContent="All 20 questions are complete. Congratulations to everyone who played!";$("leaderboardHeading").textContent="Overall rankings";renderLeaderboard(data.leaderboard);$("nextBtn").classList.add("hidden");$("waitingHost").classList.add("hidden");$("homeAfter").classList.remove("hidden");});
-function renderAnswerStats(stats){ $("answerStats").innerHTML=`<div class="stat-row correct"><span>Correct</span><strong>${stats.correct} / ${stats.total}</strong><div><i style="width:${stats.correctPercent}%"></i></div><em>${stats.correctPercent}%</em></div><div class="stat-row wrong"><span>Wrong</span><strong>${stats.wrong} / ${stats.total}</strong><div><i style="width:${stats.wrongPercent}%"></i></div><em>${stats.wrongPercent}%</em></div><div class="stat-row unanswered"><span>Unanswered</span><strong>${stats.unanswered} / ${stats.total}</strong><div><i style="width:${stats.unansweredPercent}%"></i></div><em>${stats.unansweredPercent}%</em></div>`; }
+function renderAnswerStats(stats){
+  const row = (label, count, percent, players, className) => {
+    const marker = players[0] ? `<img class="stat-marker" src="${iconSrc(players[0].icon)}" alt="" />` : "";
+    const avatars = players.map(p => `<span class="stat-avatar" title="${escapeHtml(p.name)}"><img src="${iconSrc(p.icon)}" alt="" /><small>${escapeHtml(p.name)}</small></span>`).join("");
+    return `<div class="stat-row ${className}" style="--target:${percent}%"><span>${label}</span><strong>${count} / ${stats.total}</strong><div class="stat-track"><i></i>${marker}</div><em>${percent}%</em><div class="stat-avatars">${avatars || '<p class="muted">None</p>'}</div></div>`;
+  };
+  $("answerStats").innerHTML =
+    row("Correct", stats.correct, stats.correctPercent, stats.correctPlayers, "correct") +
+    row("Wrong", stats.wrong, stats.wrongPercent, stats.wrongPlayers, "wrong") +
+    row("Unanswered", stats.unanswered, stats.unansweredPercent, stats.unansweredPlayers, "unanswered");
+}
 function renderLeaderboard(rows){$("leaderboardRows").innerHTML=rows.length?rows.map(r=>`<div class="rank-row"><span class="rank">#${r.rank}</span><span class="rank-name"><img class="rank-icon" src="${iconSrc(r.icon)}" alt="" />${escapeHtml(r.name)}</span><span class="rank-score">${r.score} pts</span><span class="rank-time">${(r.elapsed/1000).toFixed(2)} sec</span></div>`).join(""):'<p class="muted">No scores yet.</p>';}
