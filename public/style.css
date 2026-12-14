@@ -903,6 +903,29 @@ input:focus {
   white-space: nowrap;
 }
 
+.stat-avatar b {
+  margin-top: 2px;
+  color: #fff;
+  font: 700 9px 'Orbitron', sans-serif;
+}
+
+.avatar-score-track {
+  width: 46px;
+  height: 4px;
+  margin-top: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+}
+
+.avatar-score-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7656ff, #e99edb);
+  transition: width .55s ease;
+}
+
 .stat-row.correct i { background: linear-gradient(90deg, #42e9a3, #9affd5); }
 .stat-row.wrong i { background: linear-gradient(90deg, #ff5f91, #ff9ab7); }
 .stat-row.unanswered i { background: linear-gradient(90deg, #7f67ff, #b39cff); }

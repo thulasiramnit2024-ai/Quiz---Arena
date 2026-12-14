@@ -36,15 +36,19 @@ socket.on("question-result",data=>{
 });
 socket.on("final-result",data=>{ $("resultEyebrow").textContent="QUIZ FINISHED";$("resultTitle").textContent="Final leaderboard";$("correctAnswer").textContent="All 20 questions are complete. Congratulations to everyone who played!";$("leaderboardHeading").textContent="Overall rankings";renderLeaderboard(data.leaderboard);$("nextBtn").classList.add("hidden");$("waitingHost").classList.add("hidden");$("homeAfter").classList.remove("hidden");});
 function renderAnswerStats(stats){
-  const row = (label, count, percent, players, className) => {
+  const row = (label, count, score, percent, players, className) => {
     const marker = players[0] ? `<img class="stat-marker" src="${iconSrc(players[0].icon)}" alt="" />` : "";
-    const avatars = players.map(p => `<span class="stat-avatar" title="${escapeHtml(p.name)}"><img src="${iconSrc(p.icon)}" alt="" /><small>${escapeHtml(p.name)}</small></span>`).join("");
-    return `<div class="stat-row ${className}" style="--target:${percent}%"><span>${label}</span><strong>${count} / ${stats.total}</strong><div class="stat-track"><i></i>${marker}</div><em>${percent}%</em><div class="stat-avatars">${avatars || '<p class="muted">None</p>'}</div></div>`;
+    const avatars = players.map(p => {
+      const playerPercent = stats.maxScore ? Math.round(p.score / stats.maxScore * 100) : 0;
+      return `<span class="stat-avatar" title="${escapeHtml(p.name)}"><img src="${iconSrc(p.icon)}" alt="" /><small>${escapeHtml(p.name)}</small><b>${p.score} ${p.score === 1 ? "pt" : "pts"}</b><div class="avatar-score-track"><i style="width:${playerPercent}%"></i></div></span>`;
+    }).join("");
+    const status = `${score} ${score === 1 ? "point" : "points"}`;
+    return `<div class="stat-row ${className}" style="--target:${percent}%"><span>${label}</span><strong>${count} / ${stats.total}</strong><div class="stat-track"><i></i>${marker}</div><em>${status}</em><div class="stat-avatars">${avatars || '<p class="muted">None</p>'}</div></div>`;
   };
   $("answerStats").innerHTML =
-    row("Correct", stats.correct, stats.correctPercent, stats.correctPlayers, "correct") +
-    row("Wrong", stats.wrong, stats.wrongPercent, stats.wrongPlayers, "wrong") +
-    row("Unanswered", stats.unanswered, stats.unansweredPercent, stats.unansweredPlayers, "unanswered");
+    row("Correct", stats.correct, stats.correctScore, stats.correctScorePercent, stats.correctPlayers, "correct") +
+    row("Wrong", stats.wrong, stats.wrongScore, stats.wrongScorePercent, stats.wrongPlayers, "wrong") +
+    row("Unanswered", stats.unanswered, stats.unansweredScore, stats.unansweredScorePercent, stats.unansweredPlayers, "unanswered");
 }
 function renderLeaderboard(rows){
   if(!rows.length){ $("leaderboardRows").innerHTML='<p class="muted">No scores yet.</p>'; return; }
