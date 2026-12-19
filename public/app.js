@@ -1,9 +1,11 @@
 const socket = io();
 const $ = id => document.getElementById(id);
-document.querySelectorAll(".brand, .hero-title").forEach(zone => {
-  zone.addEventListener("pointerenter", () => document.body.classList.add("logo-hovering"));
-  zone.addEventListener("pointerleave", () => document.body.classList.remove("logo-hovering"));
-});
+if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  document.querySelectorAll(".brand, .hero-title").forEach(zone => {
+    zone.addEventListener("pointerenter", () => document.body.classList.add("logo-hovering"));
+    zone.addEventListener("pointerleave", () => document.body.classList.remove("logo-hovering"));
+  });
+}
 const ICON_FILES = { star:"star", rocket:"rocket", fox:"fox", panda:"panda", lion:"lion", dragon:"dragon", lightning:"lightning", game:"game", trophy:"trophy", diamond:"diamond" };
 let role = null, roomCode = null, playerName = null, selectedChoice = null, timerInterval = null, secondsLeft = 30, levelIntroTimer = null;
 const views = ["homeView","hostView","playerView","quizView","resultView"];

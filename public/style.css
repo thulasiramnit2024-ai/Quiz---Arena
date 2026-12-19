@@ -1202,15 +1202,19 @@ select option:checked {
 @media (max-width: 700px) {
   body::before {
     animation: none;
+    will-change: auto;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.9) 0 1px, transparent 2px),
+      radial-gradient(circle, rgba(183,140,255,.75) 0 1px, transparent 2px);
+    background-size: 127px 127px, 183px 183px;
+  }
+
+  body::after,
+  .site-stars {
+    display: none;
   }
 
   .site-stars i {
-    width: 10px;
-    height: 10px;
-    filter:
-      drop-shadow(0 0 4px #fff)
-      drop-shadow(0 0 10px #c8b6ff)
-      drop-shadow(0 0 16px #7d55ff);
     animation: none;
   }
 
@@ -1227,6 +1231,20 @@ select option:checked {
   .topbar,
   .panel {
     backdrop-filter: none;
+  }
+
+  .brand img,
+  .hero-title img {
+    transition: none;
+    filter: drop-shadow(0 0 7px rgba(170,134,255,.55));
+  }
+
+  .choice-grid .panel,
+  .choice-grid .panel:hover,
+  .choice-grid .join-panel,
+  .choice-grid .join-panel:hover {
+    transition: none;
+    transform: none;
   }
 
   .shell {
