@@ -249,7 +249,7 @@ io.on("connection", socket => {
     if (socket.data.role === "player") {
       return callback({ ok: false, message: "This connection has already joined a quiz." });
     }
-    code = String(code || "").trim().toUpperCase();
+    code = String(code || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
     name = cleanName(name);
     const room = rooms.get(code);
     if (!room) return callback({ ok: false, message: "Room not found. Check the room code." });
