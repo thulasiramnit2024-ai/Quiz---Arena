@@ -153,7 +153,6 @@ function answerStats(room, questionIndex) {
 function endQuestion(room) {
   if (room.status !== "question") return;
   clearTimeout(room.timer);
-  room.status = "question-result";
   const qIndex = room.questionIndex;
   const correctAnswer = QUESTIONS[qIndex].correct;
   for (const player of room.players.values()) {
@@ -167,6 +166,18 @@ function endQuestion(room) {
     }
     player.questionTimes[qIndex] = answer ? answer.elapsed : QUESTION_TIME_MS;
   }
+
+  const levelComplete = qIndex % LEVEL_SIZE === LEVEL_SIZE - 1;
+  const final = qIndex === QUESTIONS.length - 1;
+
+  if (!levelComplete && !final) {
+    room.status = "question";
+    room.questionIndex += 1;
+    startQuestion(room);
+    return;
+  }
+
+  room.status = "question-result";
   io.to(room.code).emit("question-result", {
     questionNumber: qIndex + 1,
     level: Math.floor(qIndex / LEVEL_SIZE) + 1,
@@ -175,9 +186,10 @@ function endQuestion(room) {
     correctText: QUESTIONS[qIndex].options[correctAnswer],
     leaderboard: rankings(room, true),
     answerStats: answerStats(room, qIndex),
-    final: qIndex === QUESTIONS.length - 1
+    levelComplete,
+    final
   });
-  if (qIndex === QUESTIONS.length - 1) {
+  if (final) {
     room.status = "finished";
     setTimeout(() => {
       const leaderboard = rankings(room, false);
@@ -204,6 +216,12 @@ function startQuestion(room) {
 
 io.on("connection", socket => {
   socket.on("create-room", async ({ capacity }, callback) => {
+    if (socket.data.role === "player") {
+      return callback({ ok: false, message: "Participant mode cannot host a quiz." });
+    }
+    if (socket.data.role === "host") {
+      return callback({ ok: false, message: "This connection is already hosting a quiz." });
+    }
     const max = Math.max(1, Math.min(500, Number(capacity) || 30));
     let code;
     do { code = generateRoomCode(); } while (rooms.has(code));
@@ -212,6 +230,7 @@ io.on("connection", socket => {
       status: "lobby", questionIndex: 0, timer: null
     };
     rooms.set(code, room);
+    socket.data.role = "host";
     socket.join(code);
     const base = process.env.PUBLIC_URL || `${socket.handshake.headers["x-forwarded-proto"] || "http"}://${socket.handshake.headers.host}`;
     const joinUrl = `${base}/?join=${code}`;
@@ -224,6 +243,12 @@ io.on("connection", socket => {
   });
 
   socket.on("join-room", ({ code, name, icon }, callback) => {
+    if (socket.data.role === "host") {
+      return callback({ ok: false, message: "Host accounts cannot join as participants." });
+    }
+    if (socket.data.role === "player") {
+      return callback({ ok: false, message: "This connection has already joined a quiz." });
+    }
     code = String(code || "").trim().toUpperCase();
     name = cleanName(name);
     const room = rooms.get(code);
@@ -238,6 +263,7 @@ io.on("connection", socket => {
       questionScores: [], questionTimes: [], totalTime: 0
     });
     socket.join(code);
+    socket.data.role = "player";
     socket.data.roomCode = code;
     callback({ ok: true, room: roomSnapshot(room) });
     broadcastLobby(room);

@@ -1,5 +1,9 @@
 const socket = io();
 const $ = id => document.getElementById(id);
+document.querySelectorAll(".brand, .hero-title").forEach(zone => {
+  zone.addEventListener("pointerenter", () => document.body.classList.add("logo-hovering"));
+  zone.addEventListener("pointerleave", () => document.body.classList.remove("logo-hovering"));
+});
 const ICON_FILES = { star:"star", rocket:"rocket", fox:"fox", panda:"panda", lion:"lion", dragon:"dragon", lightning:"lightning", game:"game", trophy:"trophy", diamond:"diamond" };
 let role = null, roomCode = null, playerName = null, selectedChoice = null, timerInterval = null, secondsLeft = 30, levelIntroTimer = null;
 const views = ["homeView","hostView","playerView","quizView","resultView"];
@@ -15,15 +19,15 @@ const iconSrc = icon => `/stickers/${ICON_FILES[icon] || "star"}.png`;
 function renderPlayers(players, capacity){ $("participantCount").textContent=`${players.length} / ${capacity}`; $("participantList").innerHTML=players.length?players.map(p=>`<div class="person"><span class="avatar"><img src="${iconSrc(p.icon)}" alt="" /></span><span class="person-name">${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants to join…</p>'; $("startBtn").disabled=!players.length; renderStickerCloud("hostStickerCloud",players); }
 function renderStickerCloud(id, players){ const cloud=$(id); if(!cloud)return; cloud.innerHTML=players.length?players.map((p,i)=>`<div class="sticker ${p.answered?"answered":""} ${p.correct===true?"correct":p.correct===false?"wrong":""}" style="--i:${i}"><img src="${iconSrc(p.icon)}" alt="" /><span>${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants…</p>'; }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function joinRoom(code,name,icon){socket.emit("join-room",{code,name,icon},res=>{if(!res.ok)return toast(res.message);role="player";roomCode=code.toUpperCase();playerName=name;$("playerRoom").textContent=`ROOM ${roomCode}`;$("welcomeName").textContent=`Welcome, ${name}!`;show("playerView");});}
-$("createBtn").onclick=()=>{const capacity=Number($("capacity").value);if(!capacity||capacity<1||capacity>500)return toast("Choose a participant limit from 1 to 500.");socket.emit("create-room",{capacity},res=>{if(!res.ok)return toast(res.message);role="host";roomCode=res.code;$("hostCode").textContent=res.code;$("qrImage").src=res.qr;$("joinLink").href=res.joinUrl;$("joinLink").textContent=res.joinUrl;renderPlayers([],capacity);show("hostView");});};
+function joinRoom(code,name,icon){socket.emit("join-room",{code,name,icon},res=>{if(!res.ok)return toast(res.message);role="player";document.body.classList.add("participant-mode");roomCode=code.toUpperCase();playerName=name;$("playerRoom").textContent=`ROOM ${roomCode}`;$("welcomeName").textContent=`Welcome, ${name}!`;show("playerView");});}
+$("createBtn").onclick=()=>{if(role==="player"||document.body.classList.contains("participant-mode"))return toast("Participant mode cannot host a quiz.");const capacity=Number($("capacity").value);if(!capacity||capacity<1||capacity>500)return toast("Choose a participant limit from 1 to 500.");socket.emit("create-room",{capacity},res=>{if(!res.ok)return toast(res.message);role="host";document.body.classList.add("host-mode");roomCode=res.code;$("hostCode").textContent=res.code;$("qrImage").src=res.qr;$("joinLink").href=res.joinUrl;$("joinLink").textContent=res.joinUrl;renderPlayers([],capacity);show("hostView");});};
 $("joinBtn").onclick=()=>{const code=$("joinCode").value.trim(),name=$("playerName").value.trim(),icon=$("playerIcon").value;if(!code||!name)return toast("Enter the room code and your name.");joinRoom(code,name,icon);};
 $("joinCode").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase());
 $("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText($("joinLink").href);toast("Invite link copied.");}catch{toast("Copy is unavailable in this browser.");}};
 $("startBtn").onclick=()=>socket.emit("host-start",{code:roomCode},res=>{if(!res.ok)toast(res.message);});
 $("nextBtn").onclick=()=>socket.emit("host-next",{code:roomCode},res=>{if(!res.ok)toast(res.message);});
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{location.href="/";});
-const params=new URLSearchParams(location.search);if(params.get("join")){$("joinCode").value=params.get("join").toUpperCase();$("playerName").focus();}
+const params=new URLSearchParams(location.search);if(params.get("join")){document.body.classList.add("participant-mode");$("joinCode").value=params.get("join").toUpperCase();$("playerName").focus();}
 socket.on("lobby-update",data=>{if(role==="host"&&data.code===roomCode)renderPlayers(data.participants,data.capacity);});
 socket.on("question-start",data=>{
   selectedChoice=null;secondsLeft=30;$("quizRoom").textContent=`ROOM ${roomCode}`;$("questionNumber").textContent=`LEVEL ${data.question.level} • QUESTION ${data.question.number} OF ${data.question.total}`;$("questionText").textContent=data.question.text;$("answeredCount").textContent="0 answered";$("answerStatus").textContent="";$("submitBtn").disabled=true;
@@ -38,7 +42,14 @@ socket.on("question-start",data=>{
 });
 socket.on("answer-count",data=>{$("answeredCount").textContent=`${data.answered} / ${data.total} answered`;renderStickerCloud("hostStickerCloud",data.players);renderStickerCloud("quizStickerCloud",data.players);});
 socket.on("question-result",data=>{
-  clearInterval(timerInterval);$("resultEyebrow").textContent=`LEVEL ${data.level} • QUESTION ${data.levelQuestion} COMPLETE`;$("resultTitle").textContent=data.final?"Final question leaderboard":"Question leaderboard";$("correctAnswer").textContent=`Correct answer: ${String.fromCharCode(65+data.correctOption)}. ${data.correctText}`;$("leaderboardHeading").textContent=`Standings after Level ${data.level} Question ${data.levelQuestion}`;renderAnswerStats(data.answerStats);renderLeaderboard(data.leaderboard);
+  clearInterval(timerInterval);
+  $("resultEyebrow").textContent=`LEVEL ${data.level} COMPLETE`;
+  $("resultTitle").textContent=data.final?"Final leaderboard":`Level ${data.level} leaderboard`;
+  $("correctAnswer").textContent="";
+  $("leaderboardHeading").textContent=`Points leaderboard · ${data.level * 15} questions`;
+  $("answerStats").innerHTML="";
+  document.querySelector(".leaderboard-panel").classList.add("points-only");
+  renderLeaderboard(data.leaderboard,true);
   $("nextBtn").classList.toggle("hidden",role!=="host"||data.final);$("waitingHost").classList.toggle("hidden",role==="host"||data.final);$("homeAfter").classList.toggle("hidden",!data.final);show("resultView");
 });
 socket.on("final-result",data=>{
@@ -47,7 +58,8 @@ socket.on("final-result",data=>{
   $("correctAnswer").textContent="All 45 questions are complete. Congratulations to everyone who played!";
   $("leaderboardHeading").textContent=`Overall rankings · ${data.participantCount ?? data.leaderboard.length} participants`;
   $("answerStats").innerHTML="";
-  renderLeaderboard(data.leaderboard);
+  document.querySelector(".leaderboard-panel").classList.add("points-only");
+  renderLeaderboard(data.leaderboard,true);
   $("nextBtn").classList.add("hidden");
   $("waitingHost").classList.add("hidden");
   $("homeAfter").classList.remove("hidden");
@@ -68,7 +80,7 @@ function renderAnswerStats(stats){
     row("Wrong", stats.wrong, stats.wrongScore, stats.wrongScorePercent, stats.wrongPlayers, "wrong") +
     row("Unanswered", stats.unanswered, stats.unansweredScore, stats.unansweredScorePercent, stats.unansweredPlayers, "unanswered");
 }
-function renderLeaderboard(rows){
+function renderLeaderboard(rows, pointsOnly=false){
   if(!rows.length){ $("leaderboardRows").innerHTML='<p class="muted">No scores yet.</p>'; return; }
   const maxScore = Math.max(...rows.map(r => r.score), 1);
   $("leaderboardRows").innerHTML = rows.map(r => {

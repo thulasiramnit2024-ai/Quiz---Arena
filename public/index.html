@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Arena | Multiplayer Quiz</title>
-  <link rel="stylesheet" href="/style.css?v=20261219d" />
+  <link rel="stylesheet" href="/style.css?v=20261219o" />
 </head>
 <body>
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="/" aria-label="Starathon home">
         <img src="/starathon-logo.png" alt="Starathon 2027" />
+        <span class="logo-sparks" aria-hidden="true"><i></i><i></i><i></i></span>
       </a>
       <span class="live-pill"><i></i> MULTIPLAYER</span>
     </header>
@@ -20,6 +21,7 @@
         <p class="eyebrow">REAL-TIME KNOWLEDGE CHALLENGE</p>
         <h1 class="hero-title">
           <img src="/starathon-logo.png" alt="Starathon 2027" />
+          <span class="logo-sparks" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="hero-tagline">WHO IS THE STAR?</span>
         </h1>
         <p class="sub">Create a room, share its QR code, and compete with participants in real time.</p>
@@ -57,7 +59,7 @@
           <button id="joinBtn" class="btn secondary">Join room</button>
         </article>
       </div>
-      <p class="footnote">45 Java questions · 3 levels · 30 seconds per question · Leaderboard after every question</p>
+      <p class="footnote">45 Java questions · 3 levels · 30 seconds per question · Points leaderboard after every 15 questions</p>
     </section>
 
     <section id="hostView" class="view hidden">
@@ -120,8 +122,12 @@
       <span>15 QUESTIONS</span>
     </div>
     <div id="toast" class="toast hidden"></div>
+    <div class="site-stars" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
   </main>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=20261215a"></script>
+  <script src="/app.js?v=20261219o"></script>
 </body>
 </html>
