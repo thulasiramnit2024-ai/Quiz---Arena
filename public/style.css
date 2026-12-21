@@ -1877,6 +1877,28 @@ select option:checked {
 }
 
 @media (max-width: 700px) {
+  .quiz-book.turning .turning-page,
+  .quiz-book.turning .book-page,
+  .timer.timer-warning,
+  .brand img,
+  .hero-title img,
+  .logo-sparks i,
+  .tech-dot,
+  .tech-pill-sparks i,
+  .sticker,
+  .pulse-ring,
+  .level-intro {
+    animation: none !important;
+  }
+
+  .quiz-book.turning .turning-page {
+    display: none;
+  }
+
+  .quiz-book.turning .book-page {
+    transform: none;
+  }
+
   .quiz-book {
     min-height: 390px;
     margin: 0 -6px 14px;

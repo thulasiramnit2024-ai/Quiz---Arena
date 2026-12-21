@@ -1,5 +1,6 @@
 const socket = io();
 const $ = id => document.getElementById(id);
+const isMobileDevice = () => window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   document.querySelectorAll(".brand, .hero-title").forEach(zone => {
     zone.addEventListener("pointerenter", () => document.body.classList.add("logo-hovering"));
@@ -13,8 +14,8 @@ function show(id){ views.forEach(v => $(v).classList.toggle("hidden",v!==id)); }
 function toast(message){ $("toast").textContent=message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),2800); }
 let wheelRotation = 0;
 function sprinkleSnowfall(button){
-  if(!button || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-  for(let i=0;i<12;i++){
+  if(!button || isMobileDevice() || !matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  for(let i=0;i<8;i++){
     const flake=document.createElement("i");
     flake.className="button-snow-puff";
     flake.style.left=`${15+Math.random()*70}%`;
@@ -206,8 +207,7 @@ socket.on("question-start",data=>{
   document.querySelectorAll(".option").forEach(b=>b.onclick=()=>{if($("submitBtn").disabled&&selectedChoice!==null)return;selectedChoice=Number(b.dataset.choice);document.querySelectorAll(".option").forEach(x=>x.classList.toggle("selected",x===b));$("submitBtn").disabled=false;});
   $("submitBtn").onclick=()=>{if(selectedChoice===null)return;socket.emit("submit-answer",{choice:selectedChoice},res=>{if(!res.ok)return toast(res.message);$("submitBtn").disabled=true;document.querySelectorAll(".option").forEach(b=>b.disabled=true);$("answerStatus").textContent=res.message;});};
   if(role==="host"){show("hostView");toast(`Question ${data.question.number} has started for all participants.`);}else show("quizView");
-  renderStickerCloud("hostStickerCloud",data.participants);
-  renderStickerCloud("quizStickerCloud",data.participants);
+  if(role==="host")renderStickerCloud("hostStickerCloud",data.participants);
   if(data.question.number===1)showLevelIntro(data.question.level);
   clearInterval(timerInterval);
   const durationMs=data.durationMs || durationSeconds*1000;
@@ -229,9 +229,12 @@ socket.on("question-start",data=>{
     }
   };
   updateTimer();
-  timerInterval=setInterval(updateTimer,100);
+  timerInterval=setInterval(updateTimer,isMobileDevice()?500:250);
 });
-socket.on("answer-count",data=>{$("answeredCount").textContent=`${data.answered} / ${data.total} answered`;renderStickerCloud("hostStickerCloud",data.players);renderStickerCloud("quizStickerCloud",data.players);});
+socket.on("answer-count",data=>{
+  $("answeredCount").textContent=`${data.answered} / ${data.total} answered`;
+  if(role==="host")renderStickerCloud("hostStickerCloud",data.players);
+});
 socket.on("question-result",data=>{
   clearInterval(timerInterval);
   timerInterval=null;
