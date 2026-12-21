@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz Arena | Multiplayer Quiz</title>
-  <link rel="stylesheet" href="/style.css?v=20261219q" />
+  <title>Tech Quiz | Multiplayer Quiz</title>
+  <link rel="stylesheet" href="/style.css?v=20261221fastturn" />
 </head>
 <body>
   <main class="shell">
@@ -13,7 +13,10 @@
         <img src="/starathon-logo.png" alt="Starathon 2027" />
         <span class="logo-sparks" aria-hidden="true"><i></i><i></i><i></i></span>
       </a>
-      <span class="live-pill"><i></i> MULTIPLAYER</span>
+      <span class="tech-pill" aria-label="Tech Quiz">
+        <span class="tech-pill-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <i class="tech-dot"></i> TECH QUIZ
+      </span>
     </header>
 
     <section id="homeView" class="view">
@@ -93,14 +96,36 @@
     </section>
 
     <section id="quizView" class="view hidden">
-      <div class="quiz-top"><span class="room-tag" id="quizRoom"></span><span class="timer" id="timer">30s</span></div>
+      <div class="quiz-top"><span class="room-tag" id="quizRoom"></span><span class="timer" id="timer" role="timer" aria-live="polite" aria-label="30 seconds remaining">30s</span></div>
       <div class="progress"><div id="progressFill"></div></div>
       <div class="question-meta"><span id="questionNumber">LEVEL 1 • QUESTION 1 OF 15</span><span id="answeredCount">0 answered</span></div>
       <article class="panel question-panel">
-        <h1 id="questionText"></h1>
-        <div id="options" class="options"></div>
+        <div id="quizBook" class="quiz-book" aria-live="polite">
+          <div class="book-shadow"></div>
+          <div class="book-spine" aria-hidden="true"></div>
+          <div class="book-page">
+            <span id="bookPageNumber" class="book-page-number">Page 1</span>
+            <h1 id="questionText"></h1>
+            <div id="options" class="options"></div>
+          </div>
+          <div class="turning-page" aria-hidden="true">
+            <span id="turningPageNumber">1</span>
+          </div>
+        </div>
+        <div class="quiz-actions">
+          <button id="hintBtn" class="btn secondary" type="button">Hint &amp; concept</button>
+          <button id="wheelBtn" class="btn secondary" type="button">Spin the wheel</button>
+        </div>
+        <div id="hintPanel" class="hint-panel hidden" aria-live="polite">
+          <div><strong>Hint</strong><p id="hintText"></p></div>
+          <div><strong>Concept</strong><p id="conceptText"></p></div>
+        </div>
         <button id="submitBtn" class="btn primary" disabled>Submit answer</button>
         <p id="answerStatus" class="muted small"></p>
+        <div id="demoBookControls" class="demo-book-controls hidden">
+          <button id="demoPrev" class="btn secondary" type="button">Previous page</button>
+          <button id="demoNext" class="btn primary" type="button">Next question</button>
+        </div>
         <div id="quizStickerCloud" class="sticker-cloud" aria-label="Participants answering"></div>
       </article>
     </section>
@@ -108,7 +133,7 @@
     <section id="resultView" class="view hidden">
       <div class="section-head"><p class="eyebrow" id="resultEyebrow">QUESTION COMPLETE</p><h1 id="resultTitle">Question leaderboard</h1><p id="correctAnswer"></p></div>
       <article class="panel leaderboard-panel">
-        <div class="leaderboard-head"><h2 id="leaderboardHeading">Current standings</h2><span class="muted small">Correct answers · Faster time wins ties</span></div>
+        <div class="leaderboard-head"><h2 id="leaderboardHeading">Current standings</h2><span class="muted small">Ranked by points, then fastest completion time</span></div>
         <div id="answerStats" class="answer-stats"></div>
         <div id="leaderboardRows"></div>
         <button id="nextBtn" class="btn primary hidden">Continue to next question</button>
@@ -121,6 +146,26 @@
       <h2 id="levelIntroText">LEVEL 1</h2>
       <span>15 QUESTIONS</span>
     </div>
+    <div id="wheelModal" class="wheel-modal hidden" role="dialog" aria-modal="true" aria-labelledby="wheelTitle">
+      <div class="wheel-card">
+        <button id="closeWheel" class="wheel-close" type="button" aria-label="Close wheel">×</button>
+        <p class="eyebrow">PARTICIPANT BREAK</p>
+        <h2 id="wheelTitle">Spin for a little star power</h2>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <div id="spinWheel" class="spin-wheel">
+            <span style="--n:0">CHEER</span>
+            <span style="--n:1">BONUS</span>
+            <span style="--n:2">LUCK</span>
+            <span style="--n:3">SKIP</span>
+            <span style="--n:4">ENERGY</span>
+            <span style="--n:5">BOOST</span>
+          </div>
+        </div>
+        <button id="spinBtn" class="btn primary" type="button">Spin wheel</button>
+        <p id="wheelResult" class="wheel-result" aria-live="polite"></p>
+      </div>
+    </div>
     <div id="toast" class="toast hidden"></div>
     <div class="site-stars" aria-hidden="true">
       <i></i><i></i><i></i><i></i><i></i><i></i>
@@ -128,6 +173,6 @@
     </div>
   </main>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=20261219q"></script>
+  <script src="/app.js?v=20261221fastturn"></script>
 </body>
 </html>

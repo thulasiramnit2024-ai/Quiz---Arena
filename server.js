@@ -29,6 +29,8 @@ app.use(express.static("public", {
   }
 }));
 app.get("/health", (_req, res) => res.json({ ok: true }));
+app.get("/demo", (_req, res) => res.sendFile(`${__dirname}/public/index.html`));
+app.get("/demo-book", (_req, res) => res.sendFile(`${__dirname}/public/index.html`));
 
 const QUESTIONS = [
   { text: "Who developed the Java programming language?", options: ["Dennis Ritchie", "James Gosling", "Bjarne Stroustrup", "Guido van Rossum"], correct: 1 },
@@ -78,6 +80,102 @@ const QUESTIONS = [
   { text: "Which keyword is used to explicitly throw an exception in Java?", options: ["throws", "catch", "throw", "try"], correct: 2 }
 ];
 
+const HINTS = [
+  "Think of the Java designer associated with the original Oak language.",
+  "The keyword that connects a child class to a parent class has one 's'.",
+  "Separate primitive types from reference types such as class objects.",
+  "Instance fields receive a standard zero value when Java initializes them.",
+  "Look for the method signature that JVM applications normally use.",
+  "The keyword creates a new object from a class or array.",
+  "This feature uses the same method name with a different signature.",
+  "This keyword makes a variable's value non-reassignable.",
+  "In Java, interfaces can be implemented by many classes, enabling a form of multiple inheritance.",
+  "An int is one of Java's fixed-width 32-bit primitives.",
+  "Integer division by zero throws a runtime arithmetic exception.",
+  "Exception handling uses try, catch, and finally blocks.",
+  "The package containing Object, String, and basic language classes is imported automatically.",
+  "Use the operator made for equality, not assignment.",
+  "A Set rejects duplicate values.",
+  "Post-increment returns the old value and increments x afterward.",
+  "The keyword for the current object is the same as the object-oriented pronoun.",
+  "Runtime dispatch happens through inheritance and overriding.",
+  "Find the root class from which every Java class ultimately derives.",
+  "The remainder operator returns the remainder after division.",
+  "An abstract class is declared with a keyword describing incompleteness.",
+  "The ternary operator chooses the first value only when the condition is true.",
+  "If no constructor is written, Java supplies a no-argument constructor.",
+  "The least restrictive access modifier has no type restrictions.",
+  "A keyword for accessing the immediate superclass constructor or members is needed.",
+  "Immutable objects cannot change their internal value after creation.",
+  "length() for a String returns a character count.",
+  "A do-while loop checks its condition after executing once.",
+  "Natural ordering is declared by implementing a method that can compare with this object.",
+  "A class claims to provide the methods declared in an interface.",
+  "Pre-increment adds one before the resulting value is read.",
+  "Choose the resizable List implementation backed by an array.",
+  "The Integer wrapper has a parsing method for decimal strings.",
+  "A class member belongs to the class, not to a particular instance.",
+  "Array indices are checked and start at zero.",
+  "Index 2 is the third element.",
+  "Object initialization automatically invokes a constructor.",
+  "Maps associate unique keys with values.",
+  "The keyword used for constants can also prevent method overriding.",
+  "Integer division discards the fractional remainder.",
+  "IOException is tied to input/output operations and must be handled or declared.",
+  "The keyword final also works on variables.",
+  "String character positions are zero-based.",
+  "Dynamic dispatch lets a subclass implementation respond to a superclass reference.",
+  "throw creates and launches an exception, while throws declares it."
+];
+
+const CONCEPTS = [
+  "Java history — Java was created by James Gosling and the Green Team at Sun Microsystems.",
+  "Inheritance — extends creates an IS-A relationship between a subclass and superclass.",
+  "Primitive vs. reference types — String is a reference type, unlike int, float, and boolean.",
+  "Default field values — instance fields receive defaults; local variables do not.",
+  "Application entry point — main(String[] args) starts a standard Java application.",
+  "Object creation — new allocates an object and invokes a constructor.",
+  "Method overloading — methods may share a name when parameter lists differ.",
+  "Final variables — final prevents reassignment after initialization.",
+  "Interfaces — interfaces support abstraction and a form of multiple inheritance.",
+  "Java int range — int is a 32-bit signed primitive from -2^31 to 2^31-1.",
+  "Unchecked exceptions — ArithmeticException occurs for exceptional arithmetic operations.",
+  "Exception handling — try encloses risky code, catch handles it, and finally runs afterward.",
+  "java.lang package — core classes are available without an explicit import.",
+  "Equality operators — == compares primitive values or reference identity; equals() compares objects.",
+  "Collections — HashSet is a Set implementation that rejects duplicate elements.",
+  "Increment operators — x++ uses then increments; ++x increments then uses.",
+  "this reference — this identifies the current object and distinguishes fields from parameters.",
+  "Runtime polymorphism — overriding plus dynamic dispatch selects subclass behavior at runtime.",
+  "Object superclass — java.lang.Object is the common ancestor of Java classes.",
+  "Modulo operator — % gives the remainder, such as 10 % 3 = 1.",
+  "Abstraction — abstract classes may contain abstract methods and cannot usually be instantiated.",
+  "Ternary operator — condition ? valueIfTrue : valueIfFalse provides compact branching.",
+  "Constructors — Java generates a default no-argument constructor only when none is declared.",
+  "Access control — public members are visible from any package.",
+  "super keyword — super refers to the superclass constructor or members.",
+  "Immutability — String objects cannot be modified after construction.",
+  "String length — length() counts UTF-16 code units in a Java String.",
+  "Loops — do-while executes once before evaluating the loop condition.",
+  "Comparable — compareTo() defines a class's natural ordering.",
+  "Interfaces — implements supplies method bodies for an interface contract.",
+  "Prefix increment — ++x increments before the value is used.",
+  "ArrayList — ArrayList provides a resizeable indexed List backed by an array.",
+  "Integer parsing — Integer.parseInt() converts a numeric String to an int.",
+  "Static members — static fields and methods belong to the class definition.",
+  "Array bounds — Java arrays reject out-of-range indexes with a runtime exception.",
+  "Array indexing — arr[2] accesses the third element of a zero-based array.",
+  "Constructors — constructors initialize an object and run during object creation.",
+  "HashMap — HashMap stores key-value pairs using key hashing.",
+  "Final methods — final prevents overriding, while static hides rather than overrides.",
+  "Integer division — dividing two int values produces a truncated int result.",
+  "Checked exceptions — IOException is checked and must be caught or declared.",
+  "Final and constants — final creates non-reassignable variables; static final names often represent constants.",
+  "String charAt — charAt(index) returns the character at a zero-based position.",
+  "Dynamic method dispatch — subclass method implementations are selected according to the runtime object.",
+  "Throwing exceptions — throw raises an exception instance explicitly."
+];
+
 const cleanName = value => String(value || "").trim().replace(/\s+/g, " ").slice(0, 24);
 const ICONS = ["star", "rocket", "fox", "panda", "lion", "dragon", "lightning", "game", "trophy", "diamond"];
 const cleanIcon = value => ICONS.includes(String(value)) ? String(value) : "star";
@@ -90,7 +188,9 @@ const publicQuestion = (q, index) => ({
   globalNumber: index + 1,
   globalTotal: QUESTIONS.length,
   text: q.text,
-  options: q.options
+  options: q.options,
+  hint: HINTS[index],
+  concept: CONCEPTS[index]
 });
 
 function roomSnapshot(room) {
@@ -104,14 +204,38 @@ function roomSnapshot(room) {
   };
 }
 
-function rankings(room, questionOnly = false) {
+function rankings(room, questionOnly = false, level = null) {
+  const levelStart = level ? (level - 1) * LEVEL_SIZE : 0;
+  const levelEnd = level ? levelStart + LEVEL_SIZE : QUESTIONS.length;
+  const levelIndexes = level
+    ? Array.from({ length: LEVEL_SIZE }, (_, i) => levelStart + i)
+    : [];
+
   const rows = [...room.players.values()].map(p => ({
     name: p.name,
     icon: p.icon,
-    score: questionOnly ? p.questionScores.reduce((a, b) => a + b, 0) : p.score,
-    correct: questionOnly ? p.questionScores.filter(Boolean).length : p.score,
-    elapsed: questionOnly ? p.questionTimes.reduce((a, b) => a + (b ?? 0), 0) : p.totalTime,
-    answered: questionOnly ? p.questionScores.length : p.answers.length
+    score: questionOnly && level
+      ? levelIndexes.reduce((sum, i) => sum + (p.questionScores[i] || 0), 0)
+      : (questionOnly ? p.questionScores.reduce((a, b) => a + b, 0) : p.score),
+    correct: questionOnly && level
+      ? levelIndexes.filter(i => p.questionScores[i] === 1).length
+      : (questionOnly ? p.questionScores.filter(Boolean).length : p.score),
+    elapsed: questionOnly && level
+      ? levelIndexes.reduce((sum, i) => sum + (p.questionTimes[i] || 0), 0)
+      : (questionOnly ? p.questionTimes.reduce((a, b) => a + (b ?? 0), 0) : p.totalTime),
+    attempted: questionOnly && level
+      ? levelIndexes.filter(i => Boolean(p.answers[i])).length
+      : (questionOnly ? p.answers.filter(Boolean).length : p.answers.length),
+    unattempted: questionOnly && level
+      ? levelIndexes.filter(i => !p.answers[i]).length
+      : 0,
+    recentForm: questionOnly && level
+      ? levelIndexes.slice(-5).map(i => {
+          const answer = p.answers[i];
+          if (!answer) return "N";
+          return answer.choice === QUESTIONS[i].correct ? "W" : "L";
+        })
+      : []
   }));
   rows.sort((a, b) => b.score - a.score || a.elapsed - b.elapsed || a.name.localeCompare(b.name));
   return rows.map((r, i) => ({ rank: i + 1, ...r }));
@@ -184,8 +308,10 @@ function endQuestion(room) {
     levelQuestion: qIndex % LEVEL_SIZE + 1,
     correctOption: correctAnswer,
     correctText: QUESTIONS[qIndex].options[correctAnswer],
-    leaderboard: rankings(room, true),
+    leaderboard: rankings(room, true, Math.floor(qIndex / LEVEL_SIZE) + 1),
     answerStats: answerStats(room, qIndex),
+    hint: HINTS[qIndex],
+    concept: CONCEPTS[qIndex],
     levelComplete,
     final
   });
