@@ -1,5 +1,177 @@
 const socket = io();
 const $ = id => document.getElementById(id);
+function initBlackHole() {
+  const canvas = $("blackHoleCanvas");
+  if (!canvas) return;
+  const context = canvas.getContext("2d");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let lastFrame = 0;
+  let warpUntil = 0;
+  let paused = false;
+
+  function resize() {
+    const mobile = window.innerWidth < 700;
+    dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+  }
+
+  function radial(cx, cy, inner, outer, stops) {
+    const gradient = context.createRadialGradient(cx, cy, inner, cx, cy, outer);
+    stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
+    return gradient;
+  }
+
+  function draw(time) {
+    const mobile = width < 700;
+    const targetFps = mobile ? 20 : 24;
+    if (document.body.classList.contains("blackhole-entering")) {
+      if (!reduceMotion) requestAnimationFrame(draw);
+      return;
+    }
+    if (paused) {
+      requestAnimationFrame(draw);
+      return;
+    }
+    if (!reduceMotion && time - lastFrame < 1000 / targetFps) {
+      requestAnimationFrame(draw);
+      return;
+    }
+    lastFrame = time;
+    const warped = time < warpUntil;
+    const t = reduceMotion ? 0 : time * (warped ? 0.00065 : 0.00012);
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.clearRect(0, 0, width, height);
+
+    const cx = mobile ? width * 0.5 : width * 0.5;
+    const cy = mobile ? height * 0.43 : height * 0.46;
+    const size = Math.min(width, height);
+    const r = Math.max(mobile ? 78 : 108, Math.min(mobile ? 118 : 168, size * (mobile ? 0.16 : 0.19)));
+    const tilt = mobile ? 0.33 : 0.29;
+
+    context.save();
+    context.globalCompositeOperation = "screen";
+
+    const glow = radial(cx, cy, r * 0.45, r * 4.2, [
+      [0, "rgba(255, 173, 91, 0)"],
+      [0.28, "rgba(255, 132, 55, .06)"],
+      [0.58, "rgba(184, 92, 255, .07)"],
+      [1, "rgba(20, 16, 58, 0)"]
+    ]);
+    context.fillStyle = glow;
+    context.fillRect(0, 0, width, height);
+
+    context.translate(cx, cy);
+    context.rotate(-0.10);
+    context.scale(1, tilt);
+
+    const diskGradient = context.createRadialGradient(0, 0, r * 0.78, 0, 0, r * 3.15);
+    diskGradient.addColorStop(0, "rgba(255, 255, 236, .95)");
+    diskGradient.addColorStop(0.08, "rgba(255, 178, 73, .96)");
+    diskGradient.addColorStop(0.28, "rgba(245, 90, 45, .78)");
+    diskGradient.addColorStop(0.48, "rgba(187, 73, 226, .48)");
+    diskGradient.addColorStop(0.68, "rgba(90, 54, 190, .18)");
+    diskGradient.addColorStop(1, "rgba(35, 20, 80, 0)");
+    context.fillStyle = diskGradient;
+    context.beginPath();
+    context.arc(0, 0, r * 3.15, 0, Math.PI * 2);
+    context.fill();
+
+    for (let ring = 0; ring < (mobile ? 18 : 32); ring++) {
+      const radius = r * (1.05 + ring * 0.036);
+      const phase = ring * 0.73 + t * (8.0 - ring * 0.035);
+      context.beginPath();
+      context.arc(0, 0, radius, 0.08 + Math.sin(phase) * 0.018, Math.PI * 1.98);
+      const left = 0.55 + 0.35 * Math.cos(phase);
+      const alpha = 0.025 + 0.11 * (ring % 7 === 0 ? 1 : 0.55);
+      context.strokeStyle = ring % 9 === 0
+        ? `rgba(255, 246, 205, ${alpha + 0.07})`
+        : `rgba(${ring % 2 ? "255, 145, 66" : "179, 103, 238"}, ${alpha * left})`;
+      context.lineWidth = 1 + (ring % 5 === 0 ? 2.2 : 0.7);
+      context.stroke();
+    }
+
+    context.restore();
+
+    const lens = context.createLinearGradient(cx - r * 2.6, cy, cx + r * 2.6, cy);
+    lens.addColorStop(0, "rgba(255, 154, 83, .08)");
+    lens.addColorStop(0.42, "rgba(255, 246, 210, .85)");
+    lens.addColorStop(0.50, "rgba(255, 255, 255, .98)");
+    lens.addColorStop(0.58, "rgba(255, 193, 112, .92)");
+    lens.addColorStop(1, "rgba(210, 95, 238, .08)");
+    context.save();
+    context.translate(cx, cy);
+    context.scale(1, 0.94);
+    context.strokeStyle = lens;
+    context.lineWidth = Math.max(3, r * 0.055);
+    context.beginPath();
+    context.arc(0, 0, r * 1.18, 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+
+    context.save();
+    context.globalCompositeOperation = "source-over";
+    const core = radial(cx, cy, r * 0.05, r * 1.02, [
+      [0, "#000000"],
+      [0.67, "#000000"],
+      [0.84, "#020207"],
+      [0.91, "rgba(7, 5, 18, .98)"],
+      [1, "rgba(0, 0, 0, 0)"]
+    ]);
+    context.fillStyle = core;
+    context.beginPath();
+    context.arc(cx, cy, r * 1.05, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+
+    context.save();
+    context.translate(cx, cy);
+    context.rotate(-0.10);
+    context.scale(1, tilt);
+    context.beginPath();
+    context.arc(0, r * 1.15, r * 3.1, Math.PI * 0.06, Math.PI * 0.94);
+    context.strokeStyle = "rgba(255, 166, 82, .22)";
+    context.lineWidth = r * 0.12;
+    context.stroke();
+    context.restore();
+
+    context.save();
+    context.globalCompositeOperation = "screen";
+    for (let i = 0; i < (mobile ? 12 : 28); i++) {
+      const seed = i * 12.9898;
+      const angle = seed + t * (2.2 + (i % 5) * 0.16);
+      const orbit = r * (1.25 + ((i * 37) % 190) / 100);
+      const x = cx + Math.cos(angle) * orbit;
+      const y = cy + Math.sin(angle) * orbit * tilt * 1.25;
+      const approaching = Math.cos(angle);
+      const sizeDot = (1.1 + (i % 4) * 0.48) * (approaching > 0 ? 1.2 : 0.75);
+      context.globalAlpha = 0.16 + (1 - Math.abs(approaching)) * 0.22;
+      context.fillStyle = i % 6 === 0 ? "#fff1c7" : i % 3 === 0 ? "#ff9a58" : "#ba82ff";
+      context.beginPath();
+      context.arc(x, y, sizeDot, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.restore();
+
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", () => {
+    paused = document.hidden;
+  });
+  requestAnimationFrame(draw);
+}
+
+initBlackHole();
 const isMobileDevice = () => window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   document.querySelectorAll(".brand, .hero-title").forEach(zone => {
@@ -10,7 +182,22 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
 const ICON_FILES = { star:"star", rocket:"rocket", fox:"fox", panda:"panda", lion:"lion", dragon:"dragon", lightning:"lightning", game:"game", trophy:"trophy", diamond:"diamond" };
 let role = null, roomCode = null, playerName = null, selectedChoice = null, timerInterval = null, secondsLeft = 30, levelIntroTimer = null;
 const views = ["homeView","hostView","playerView","quizView","resultView"];
-function show(id){ views.forEach(v => $(v).classList.toggle("hidden",v!==id)); }
+let pendingViewTransition = null;
+let blackholeTransitionActive = false;
+function startBlackHoleAbsorption() {
+  blackholeTransitionActive = false;
+}
+function show(id){
+  if (blackholeTransitionActive) {
+    if (pendingViewTransition) clearTimeout(pendingViewTransition);
+    pendingViewTransition = setTimeout(() => {
+      pendingViewTransition = null;
+      views.forEach(v => $(v).classList.toggle("hidden", v !== id));
+    }, 420);
+    return;
+  }
+  views.forEach(v => $(v).classList.toggle("hidden",v!==id));
+}
 function toast(message){ $("toast").textContent=message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),2800); }
 let wheelRotation = 0;
 function sprinkleSnowfall(button){
@@ -62,8 +249,28 @@ function renderPlayers(players, capacity){ $("participantCount").textContent=`${
 function renderStickerCloud(id, players){ const cloud=$(id); if(!cloud)return; cloud.innerHTML=players.length?players.map((p,i)=>`<div class="sticker ${p.answered?"answered":""} ${p.correct===true?"correct":p.correct===false?"wrong":""}" style="--i:${i}"><img src="${iconSrc(p.icon)}" alt="" /><span>${escapeHtml(p.name)}</span></div>`).join(""):'<p class="muted">Waiting for participants…</p>'; }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function normalizeRoomCode(code){return String(code||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);}
-function joinRoom(code,name,icon){code=normalizeRoomCode(code);if(code.length!==6)return toast("Enter a valid 6-character room code.");socket.emit("join-room",{code,name,icon},res=>{if(!res.ok)return toast(res.message);role="player";document.body.classList.add("participant-mode");$("capacity").disabled=true;$("createBtn").disabled=true;$("createBtn").textContent="Host locked - participant joined";roomCode=code;playerName=name;$("playerRoom").textContent=`ROOM ${roomCode}`;$("welcomeName").textContent=`Welcome, ${name}!`;show("playerView");});}
-$("createBtn").onclick=()=>{if(role==="player"||document.body.classList.contains("participant-mode"))return toast("Participant mode cannot host a quiz.");const capacity=Number($("capacity").value);if(!capacity||capacity<1||capacity>500)return toast("Choose a participant limit from 1 to 500.");socket.emit("create-room",{capacity},res=>{if(!res.ok)return toast(res.message);role="host";document.body.classList.add("host-mode");roomCode=res.code;$("hostCode").textContent=res.code;$("qrImage").src=res.qr;$("joinLink").href=res.joinUrl;$("joinLink").textContent=res.joinUrl;renderPlayers([],capacity);show("hostView");});};
+function joinRoom(code,name,icon){
+  code=normalizeRoomCode(code);
+  if(code.length!==6)return toast("Enter a valid 6-character room code.");
+  startBlackHoleAbsorption();
+  socket.emit("join-room",{code,name,icon},res=>{
+    if(!res.ok){
+      blackholeTransitionActive=false;
+      return toast(res.message);
+    }
+    role="player";
+    document.body.classList.add("participant-mode");
+    $("capacity").disabled=true;
+    $("createBtn").disabled=true;
+    $("createBtn").textContent="Host locked - participant joined";
+    roomCode=code;
+    playerName=name;
+    $("playerRoom").textContent=`ROOM ${roomCode}`;
+    $("welcomeName").textContent=`Welcome, ${name}!`;
+    show("playerView");
+  });
+}
+$("createBtn").onclick=()=>{if(role==="player"||document.body.classList.contains("participant-mode"))return toast("Participant mode cannot host a quiz.");const capacity=Number($("capacity").value);if(!capacity||capacity<1||capacity>500)return toast("Choose a participant limit from 1 to 500.");startBlackHoleAbsorption();socket.emit("create-room",{capacity},res=>{if(!res.ok){blackholeTransitionActive=false;return toast(res.message);}role="host";document.body.classList.add("host-mode");roomCode=res.code;$("hostCode").textContent=res.code;$("qrImage").src=res.qr;$("joinLink").href=res.joinUrl;$("joinLink").textContent=res.joinUrl;renderPlayers([],capacity);show("hostView");});};
 $("joinBtn").onclick=()=>{const code=$("joinCode").value.trim(),name=$("playerName").value.trim(),icon=$("playerIcon").value;if(!code||!name)return toast("Enter the room code and your name.");joinRoom(code,name,icon);};
 $("joinCode").addEventListener("input",e=>e.target.value=normalizeRoomCode(e.target.value));
 $("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText($("joinLink").href);toast("Invite link copied.");}catch{toast("Copy is unavailable in this browser.");}};

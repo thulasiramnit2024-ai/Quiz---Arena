@@ -2,23 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tech Quiz | Multiplayer Quiz</title>
-  <link rel="stylesheet" href="/style.css?v=20261224mobile" />
+  <link rel="stylesheet" href="/style.css?v=20261224direct" />
 </head>
 <body>
   <div class="blackhole" aria-hidden="true">
-    <div class="bh-core"></div>
-    <div class="bh-horizon"></div>
-    <div class="bh-disk"></div>
-    <div class="bh-lensing"></div>
-    <div class="bh-glow"></div>
-    <div class="bh-particle"></div>
-    <div class="bh-particle"></div>
-    <div class="bh-particle"></div>
-    <div class="bh-particle"></div>
-    <div class="bh-particle"></div>
-    <div class="bh-particle"></div>
+    <canvas id="blackHoleCanvas"></canvas>
   </div>
   <main class="shell">
     <header class="topbar">
@@ -186,6 +176,6 @@
     </div>
   </main>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/app.js?v=20261221fastturn"></script>
+  <script src="/app.js?v=20261224direct"></script>
 </body>
 </html>

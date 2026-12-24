@@ -146,23 +146,23 @@ body::after {
    -------------------------------------------------------------- */
 .blackhole {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 640px;
-  height: 640px;
-  margin-top: -320px;
-  margin-left: -320px;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 0;
   pointer-events: none;
   overflow: visible;
   will-change: transform;
-  filter: drop-shadow(0 0 40px rgba(125, 85, 255, .15));
+  filter: saturate(1.08);
 }
 
-.blackhole * {
-  position: absolute;
-  will-change: transform, opacity;
+.blackhole canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: .92;
 }
+
 
 /* Event horizon / core */
 .bh-core {
@@ -2103,16 +2103,12 @@ select option:checked {
   }
 
   .blackhole {
-    width: 320px;
-    height: 320px;
-    margin-top: -160px;
-    margin-left: -160px;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    filter: none;
   }
-
-  .bh-core { width: 120px; height: 120px; margin-top: -60px; margin-left: -60px; }
-  .bh-disk { width: 260px; height: 260px; margin-top: -130px; margin-left: -130px; }
-  .bh-lensing { width: 340px; height: 340px; margin-top: -170px; margin-left: -170px; }
-  .bh-glow { width: 420px; height: 420px; margin-top: -210px; margin-left: -210px; }
 
   .quiz-book.turning .turning-page {
     display: none;
@@ -2327,5 +2323,63 @@ select option:checked {
 
   .blackhole {
     filter: none;
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+
+  .logo-sparks {
+    display: none;
+  }
+
+  input,
+  select,
+  textarea {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .btn,
+  .back,
+  .option {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .shell {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .topbar {
+    gap: 8px;
+  }
+
+  .brand img {
+    max-width: 126px;
+  }
+
+  .tech-pill {
+    font-size: 8px;
+    padding: 7px 8px;
+  }
+
+  .hero-title .hero-tagline {
+    font-size: 21px;
+  }
+
+  .panel {
+    padding: 18px 14px;
+  }
+
+  .qr-panel img {
+    width: 170px;
+    height: 170px;
   }
 }
