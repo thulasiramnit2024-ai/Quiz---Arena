@@ -40,6 +40,21 @@ textarea {
   --pink: #f5a7e7;
   --cyan: #6ee7ff;
   --success: #64ffc5;
+
+  /* Glassmorphism */
+  --glass: rgba(255, 255, 255, .055);
+  --glass-strong: rgba(255, 255, 255, .09);
+  --glass-border: rgba(255, 255, 255, .14);
+  --glass-border-bright: rgba(255, 255, 255, .28);
+  --glass-shadow: 0 20px 50px rgba(0, 0, 0, .42), 0 0 0 1px rgba(255, 255, 255, .10);
+  --glass-inset: inset 0 1px rgba(255, 255, 255, .16), inset 0 -1px rgba(0, 0, 0, .22);
+  --glass-blur: blur(24px) saturate(140%);
+
+  /* Blackhole */
+  --bh-core: #050714;
+  --bh-glow: #7d55ff;
+  --bh-glow-2: #f5a7e7;
+  --bh-disk: conic-gradient(from 90deg, #1a0b33 0deg, #3b1a6b 40deg, #7d55ff 90deg, #f5a7e7 140deg, #1a0b33 180deg, #3b1a6b 220deg, #7d55ff 270deg, #f5a7e7 320deg, #1a0b33 360deg);
 }
 
 * {
@@ -71,6 +86,7 @@ textarea {
   font-feature-settings: "liga" 1, "clig" 1;
 }
 
+/* Background star layers (behind everything) */
 body::before,
 body::after {
   content: "";
@@ -123,6 +139,179 @@ body::after {
 @keyframes stars {
   to { background-position: 12px 160px, 77px 204px, 46px 157px; }
 }
+
+/* --------------------------------------------------------------
+   Blackhole animation — GPU accelerated, no layout thrashing
+   Only transform + opacity are animated (composited properties).
+   -------------------------------------------------------------- */
+.blackhole {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 640px;
+  height: 640px;
+  margin-top: -320px;
+  margin-left: -320px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+  will-change: transform;
+  filter: drop-shadow(0 0 40px rgba(125, 85, 255, .15));
+}
+
+.blackhole * {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+/* Event horizon / core */
+.bh-core {
+  top: 50%;
+  left: 50%;
+  width: 210px;
+  height: 210px;
+  margin-top: -105px;
+  margin-left: -105px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #121630 0%, var(--bh-core) 45%, #02040a 100%);
+  border: 1px solid rgba(255, 255, 255, .06);
+  box-shadow:
+    0 0 30px rgba(0, 0, 0, .8),
+    0 0 60px rgba(125, 85, 255, .18),
+    inset 0 0 45px rgba(0, 0, 0, .9);
+  animation: bh-pulse 5s ease-in-out infinite;
+}
+
+.bh-horizon {
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .12);
+  box-shadow:
+    0 0 22px rgba(125, 85, 255, .35),
+    0 0 45px rgba(245, 167, 231, .15);
+  animation: bh-horizon 3s ease-in-out infinite alternate;
+}
+
+/* Accretion disk — rotates, Doppler beaming, no layout cost */
+.bh-disk {
+  top: 50%;
+  left: 50%;
+  width: 460px;
+  height: 460px;
+  margin-top: -230px;
+  margin-left: -230px;
+  border-radius: 50%;
+  background: var(--bh-disk);
+  mask-image: radial-gradient(circle, transparent 58%, #000 70%, #000 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 58%, #000 70%, #000 100%);
+  box-shadow:
+    inset 0 0 70px rgba(255, 255, 255, .12),
+    0 0 90px rgba(125, 85, 255, .25);
+  opacity: .85;
+  animation: bh-spin 10s linear infinite;
+}
+
+.bh-disk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(90deg, rgba(255,255,255,.25), transparent 35%, transparent 65%, rgba(255,255,255,.12));
+  mask-image: radial-gradient(circle, transparent 55%, #000 68%, #000 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 55%, #000 68%, #000 100%);
+  animation: bh-beam 4s ease-in-out infinite alternate;
+}
+
+@keyframes bh-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bh-beam {
+  0% { opacity: .35; transform: scale(1) rotate(0deg); }
+  100% { opacity: .85; transform: scale(1.05) rotate(6deg); }
+}
+
+/* Lensing distortion ring */
+.bh-lensing {
+  top: 50%;
+  left: 50%;
+  width: 560px;
+  height: 560px;
+  margin-top: -280px;
+  margin-left: -280px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, .08);
+  box-shadow:
+    0 0 60px rgba(125, 85, 255, .12),
+    inset 0 0 80px rgba(245, 167, 231, .06);
+  opacity: .6;
+  animation: bh-lense 8s ease-in-out infinite alternate;
+}
+
+@keyframes bh-lense {
+  0% { transform: scale(1) rotate(0deg); opacity: .5; }
+  100% { transform: scale(1.12) rotate(18deg); opacity: .8; }
+}
+
+@keyframes bh-pulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(0,0,0,.8), 0 0 60px rgba(125,85,255,.18), inset 0 0 45px rgba(0,0,0,.9); }
+  50% { box-shadow: 0 0 35px rgba(0,0,0,.85), 0 0 85px rgba(125,85,255,.32), inset 0 0 55px rgba(0,0,0,.95); }
+}
+
+@keyframes bh-horizon {
+  0% { box-shadow: 0 0 22px rgba(125,85,255,.35), 0 0 45px rgba(245,167,231,.15); }
+  100% { box-shadow: 0 0 30px rgba(245,167,231,.45), 0 0 60px rgba(125,85,255,.55); }
+}
+
+/* Outer glow */
+.bh-glow {
+  top: 50%;
+  left: 50%;
+  width: 720px;
+  height: 720px;
+  margin-top: -360px;
+  margin-left: -360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(125,85,255,.18) 0, rgba(245,167,231,.10) 32%, transparent 62%);
+  filter: blur(28px);
+  opacity: .6;
+  animation: bh-glow 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes bh-glow {
+  0% { transform: scale(1); opacity: .55; }
+  100% { transform: scale(1.15); opacity: .85; }
+}
+
+/* Spiral particles — orbit & fade, transform/opacity only */
+.bh-particle {
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan), 0 0 18px rgba(125,85,255,.55);
+  opacity: 0;
+  animation: bh-spiral linear infinite;
+}
+
+@keyframes bh-spiral {
+  0% { transform: rotate(0deg) translateX(var(--d, 200px)) scale(0); opacity: 0; }
+  12% { opacity: .8; }
+  78% { opacity: .8; }
+  100% { transform: rotate(var(--r, 1080deg)) translateX(26px) scale(0); opacity: 0; }
+}
+
+.bh-particle:nth-child(1) { --d: 210px; --r: 900deg; animation-duration: 5.2s; animation-delay: 0s; }
+.bh-particle:nth-child(2) { --d: 170px; --r: 1140deg; animation-duration: 6.1s; animation-delay: .7s; background: var(--pink); box-shadow: 0 0 8px var(--pink), 0 0 18px rgba(245,167,231,.55); }
+.bh-particle:nth-child(3) { --d: 240px; --r: 840deg; animation-duration: 7.3s; animation-delay: 1.4s; background: var(--cyan); box-shadow: 0 0 9px var(--cyan), 0 0 20px rgba(110,231,255,.6); }
+.bh-particle:nth-child(4) { --d: 140px; --r: 1260deg; animation-duration: 4.8s; animation-delay: 2.1s; background: #fff; box-shadow: 0 0 7px #fff, 0 0 15px rgba(255,255,255,.7); }
+.bh-particle:nth-child(5) { --d: 270px; --r: 780deg; animation-duration: 8.0s; animation-delay: .3s; background: var(--purple-light); box-shadow: 0 0 8px var(--purple-light), 0 0 18px rgba(170,134,255,.55); }
+.bh-particle:nth-child(6) { --d: 110px; --r: 1380deg; animation-duration: 4.2s; animation-delay: 1.0s; background: var(--success); box-shadow: 0 0 8px var(--success), 0 0 16px rgba(100,255,197,.6); }
 
 .site-stars {
   position: fixed;
@@ -230,11 +419,13 @@ button:disabled::before {
   100% { transform: translate(var(--drift), 30px) scale(.15); opacity: 0; }
 }
 
+/* Shell — sits above blackhole & stars */
 .shell {
   max-width: 1120px;
   margin: auto;
   padding: 26px 28px 55px;
   position: relative;
+  z-index: 1;
 }
 
 .topbar {
@@ -245,11 +436,12 @@ button:disabled::before {
   gap: 18px;
   padding: 10px 18px;
   margin-bottom: 58px;
-  border: 1px solid rgba(187, 163, 255, .19);
+  border: 1px solid var(--glass-border);
   border-radius: 28px;
-  background: rgba(40, 33, 93, .42);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 12px 45px rgba(0, 0, 0, .18);
-  backdrop-filter: blur(16px);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .brand {
@@ -359,18 +551,18 @@ button:disabled::before {
   min-height: 35px;
   padding: 8px 14px;
   isolation: isolate;
-  border: 1px solid rgba(245, 167, 231, .42);
+  border: 1px solid var(--glass-border-bright);
   border-radius: 999px;
   color: #fff1fd;
-  background: linear-gradient(120deg, rgba(119, 79, 225, .42), rgba(240, 151, 223, .24));
-  box-shadow:
-    inset 0 1px rgba(255, 255, 255, .16),
-    0 0 18px rgba(233, 151, 220, .17);
+  background: linear-gradient(120deg, rgba(119, 79, 225, .35), rgba(240, 151, 223, .18));
+  box-shadow: var(--glass-shadow), inset 0 1px rgba(255, 255, 255, .16), 0 0 18px rgba(233, 151, 220, .17);
   font: 700 11px 'Synthemesc', 'Segoe UI', sans-serif;
   letter-spacing: 1.8px;
   text-transform: uppercase;
   white-space: nowrap;
   text-shadow: 0 0 12px rgba(255, 217, 248, .48);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .tech-dot {
@@ -506,30 +698,28 @@ body.participant-mode #homeView .choice-grid > article:first-child button {
   cursor: not-allowed;
 }
 
+/* Glassmorphic panels */
 .panel {
   position: relative;
   overflow: hidden;
   padding: 32px;
-  border: 1px solid rgba(207, 188, 255, .28);
+  border: 1px solid var(--glass-border);
   border-radius: 26px;
-  background:
-    linear-gradient(145deg, rgba(73, 55, 138, .62), rgba(20, 18, 58, .82) 56%, rgba(12, 14, 43, .88));
-  box-shadow:
-    inset 0 1px rgba(255, 255, 255, .13),
-    inset 0 -1px rgba(118, 82, 255, .12),
-    0 28px 70px rgba(0, 0, 0, .38),
-    0 0 48px rgba(111, 69, 255, .14);
-  backdrop-filter: blur(22px) saturate(135%);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+  contain: layout style paint;
 }
 
 .choice-grid .panel:hover {
   transform: translateY(-7px);
-  border-color: rgba(223, 200, 255, .48);
+  border-color: var(--glass-border-bright);
   box-shadow:
-    inset 0 1px rgba(255, 255, 255, .16),
-    0 34px 82px rgba(0, 0, 0, .48),
-    0 0 55px rgba(139, 89, 255, .24);
+    var(--glass-shadow),
+    inset 0 1px rgba(255, 255, 255, .22),
+    0 0 60px rgba(139, 89, 255, .18);
 }
 
 .join-panel {
@@ -623,12 +813,14 @@ select {
   border-radius: 14px;
   outline: none;
   color: #fff;
-  background: linear-gradient(180deg, rgba(10, 12, 42, .72), rgba(7, 9, 35, .82));
-  box-shadow: inset 0 1px 8px rgba(0, 0, 0, .28);
+  background: rgba(10, 12, 42, .55);
+  box-shadow: inset 0 1px 8px rgba(0, 0, 0, .35), var(--glass-inset);
   font-size: 16px;
   font-weight: 600;
   transition: .2s;
   color-scheme: dark;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 input:focus,
@@ -818,6 +1010,8 @@ select option:checked {
   border: 1px solid rgba(191, 163, 255, .14);
   border-radius: 16px;
   background: rgba(7, 9, 35, .38);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .sticker {
@@ -1230,6 +1424,8 @@ select option:checked {
   font-size: 16px;
   font-weight: 700;
   transition: .2s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .option:hover {
@@ -1287,6 +1483,8 @@ select option:checked {
   border-radius: 16px;
   background: rgba(8, 21, 55, .58);
   box-shadow: inset 0 1px rgba(255,255,255,.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .hint-panel strong {
@@ -1524,6 +1722,8 @@ select option:checked {
   border: 1px solid rgba(187, 164, 255, .14);
   border-radius: 14px;
   background: rgba(7, 9, 35, .35);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .stat-row {
@@ -1668,6 +1868,7 @@ select option:checked {
   font-size: 14px;
   font-weight: 700;
   backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .level-intro {
@@ -1682,6 +1883,7 @@ select option:checked {
     radial-gradient(circle at center, rgba(117, 82, 255, .48), rgba(7, 9, 35, .96) 54%),
     #070923;
   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   animation: level-in .32s ease-out;
 }
 
@@ -1721,7 +1923,8 @@ select option:checked {
   place-items: center;
   padding: 20px;
   background: rgba(4, 6, 25, .78);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .wheel-modal.hidden {
@@ -1732,11 +1935,13 @@ select option:checked {
   position: relative;
   width: min(430px, 100%);
   padding: 28px;
-  border: 1px solid rgba(211, 188, 255, .38);
+  border: 1px solid var(--glass-border-bright);
   border-radius: 28px;
   text-align: center;
-  background: linear-gradient(145deg, rgba(58,43,121,.98), rgba(18,18,59,.98));
-  box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 45px rgba(136,89,255,.24);
+  background: var(--glass-strong);
+  box-shadow: var(--glass-shadow), 0 0 45px rgba(136,89,255,.24);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .wheel-card h2 {
@@ -1853,6 +2058,12 @@ select option:checked {
     animation: none;
     opacity: 1;
   }
+
+  .blackhole,
+  .blackhole * {
+    animation: none !important;
+    opacity: .5 !important;
+  }
 }
 
 @media (min-width: 701px) and (max-width: 960px) {
@@ -1890,6 +2101,18 @@ select option:checked {
   .level-intro {
     animation: none !important;
   }
+
+  .blackhole {
+    width: 320px;
+    height: 320px;
+    margin-top: -160px;
+    margin-left: -160px;
+  }
+
+  .bh-core { width: 120px; height: 120px; margin-top: -60px; margin-left: -60px; }
+  .bh-disk { width: 260px; height: 260px; margin-top: -130px; margin-left: -130px; }
+  .bh-lensing { width: 340px; height: 340px; margin-top: -170px; margin-left: -170px; }
+  .bh-glow { width: 420px; height: 420px; margin-top: -210px; margin-left: -210px; }
 
   .quiz-book.turning .turning-page {
     display: none;
@@ -2000,115 +2223,7 @@ select option:checked {
     display: none;
   }
 
-  .site-stars i {
-    animation: none;
-  }
-
-  .site-stars i:nth-child(odd) {
-    opacity: 1;
-    transform: scale(1.12) rotate(45deg);
-  }
-
-  .site-stars i:nth-child(even) {
-    opacity: .9;
-    transform: scale(.95) rotate(45deg);
-  }
-
-  .topbar,
-  .panel {
-    backdrop-filter: none;
-  }
-
-  .brand img,
-  .hero-title img {
-    transition: none;
-    filter: drop-shadow(0 0 7px rgba(170,134,255,.55));
-  }
-
-  .choice-grid .panel,
-  .choice-grid .panel:hover,
-  .choice-grid .join-panel,
-  .choice-grid .join-panel:hover {
-    transition: none;
-    transform: none;
-  }
-
-  .shell {
-    padding: 17px 15px 36px;
-  }
-
-  .topbar {
-    min-height: 58px;
-    margin-bottom: 40px;
-    padding: 8px 12px;
-  }
-
-  .brand img {
-    height: 38px;
-    max-width: 150px;
-  }
-
-  .live-pill,
-  .tech-pill {
-    padding: 7px 10px;
-    font-size: 9px;
-    letter-spacing: 1.2px;
-  }
-
-  .hero-title .hero-tagline {
-    font-size: clamp(22px, 7vw, 32px);
-    letter-spacing: 2px;
-  }
-
-  .sub {
-    font-size: 16px;
-  }
-
-  .choice-grid,
-  .host-grid,
-  .options {
-    grid-template-columns: 1fr;
-  }
-
-  .stat-row {
-    grid-template-columns: 78px 60px 1fr 43px;
-    gap: 7px;
-    font-size: 10px;
-  }
-
-  .stat-avatars {
-    grid-template-columns: repeat(auto-fill, minmax(50px, 50px));
-  }
-
-  .panel {
-    padding: 22px;
-  }
-
-  .section-head h1 {
-    font-size: 29px;
-  }
-
-  .question-panel {
-    padding: 24px 20px;
-  }
-
-  .leaderboard-head {
-    display: block;
-  }
-
-  .rank-row {
-    grid-template-columns: 34px 1fr 55px 74px;
-    gap: 7px;
-    padding: 13px 5px;
-    font-size: 13px;
-  }
-
-  .leaderboard-panel.points-only .rank-row {
-    grid-template-columns: 34px 1fr 55px;
-  }
-
-  .qr-panel img {
-    width: 190px;
-    height: 190px;
+  .blackhole {
+    filter: none;
   }
 }
