@@ -151,16 +151,201 @@ body::after {
   height: 100vh;
   z-index: 0;
   pointer-events: none;
-  overflow: visible;
-  will-change: transform;
-  filter: saturate(1.08);
+  overflow: hidden;
+  background: #070b24;
 }
 
 .blackhole canvas {
   width: 100%;
   height: 100%;
   display: block;
-  opacity: .92;
+}
+
+/* CSS star layers are hidden while the shader draws its own lensed starfield */
+.bh-webgl body::before,
+.bh-webgl body::after {
+  display: none;
+}
+
+/* Static fallback when WebGL is unavailable */
+.blackhole.fallback canvas { display: none; }
+.blackhole.fallback::before,
+.blackhole.fallback::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  pointer-events: none;
+}
+.blackhole.fallback::before {
+  width: min(34vmin, 230px);
+  height: min(34vmin, 230px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #000;
+  box-shadow:
+    0 0 0 3px rgba(255, 226, 180, .85),
+    0 0 26px 10px rgba(255, 150, 66, .75),
+    0 0 70px 26px rgba(125, 85, 255, .45);
+}
+.blackhole.fallback::after {
+  width: min(88vmin, 640px);
+  height: min(24vmin, 170px);
+  transform: translate(-50%, -50%) rotate(-9deg);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 230, 190, .9) 0%, rgba(255, 146, 62, .7) 28%, rgba(170, 96, 255, .32) 55%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 0 34%, #000 44%, #000 60%, transparent 78%);
+  mask-image: radial-gradient(ellipse at center, transparent 0 34%, #000 44%, #000 60%, transparent 78%);
+}
+
+/* --------------------------------------------------------------
+   Black-hole absorption transition (create / join room)
+   Only transform + opacity are animated so it stays composited.
+   -------------------------------------------------------------- */
+.absorb-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style paint;
+  opacity: 1;
+  transition: opacity .34s ease-out;
+}
+.absorb-overlay.cancelling { opacity: 0; }
+
+.shell {
+  transform-origin: 50% 46vh;
+}
+
+/* Drop expensive backdrop blur while the shell is being warped */
+body.absorbing *,
+body.revealing * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.absorb-overlay .warp-core,
+.absorb-overlay .warp-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.absorb-overlay .warp-core {
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  background: radial-gradient(circle at 50% 50%,
+    #000 0%, #000 56%, #030109 61%,
+    rgba(255, 148, 62, .92) 65%,
+    rgba(255, 233, 194, 1) 66.4%,
+    rgba(255, 170, 90, .85) 68.4%,
+    rgba(167, 95, 255, .55) 71.5%,
+    rgba(60, 26, 120, .22) 76%,
+    rgba(10, 6, 28, 0) 82%);
+  opacity: 0;
+  transform: scale(.006);
+}
+
+@keyframes absorb-core {
+  0% { transform: scale(.006); opacity: 0; }
+  8% { opacity: 1; }
+  100% { transform: scale(3); opacity: 1; }
+}
+@keyframes absorb-core-open {
+  0% { transform: scale(3); opacity: 1; }
+  100% { transform: scale(4); opacity: 0; }
+}
+@keyframes absorb-core-reduced {
+  0% { transform: scale(3); opacity: 0; }
+  100% { transform: scale(3); opacity: 1; }
+}
+.absorb-overlay.active .warp-core {
+  animation: absorb-core .82s cubic-bezier(.5, 0, .82, .32) both;
+}
+.absorb-overlay.collapsing .warp-core {
+  animation: absorb-core-open .78s cubic-bezier(.22, .65, .3, 1) both;
+}
+
+.absorb-overlay .warp-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100vmax;
+  height: 100vmax;
+  margin: -50vmax 0 0 -50vmax;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg,
+    rgba(255, 255, 255, 0) 0deg 4.6deg,
+    rgba(255, 222, 176, .62) 5.1deg 5.7deg,
+    rgba(255, 255, 255, 0) 6.2deg 10deg,
+    rgba(186, 130, 255, .5) 10.5deg 11.1deg,
+    rgba(255, 255, 255, 0) 11.6deg 16deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 2%, #000 12%, rgba(0, 0, 0, .65) 48%, rgba(0, 0, 0, .25) 75%, transparent 92%);
+  mask-image: radial-gradient(circle, transparent 0 2%, #000 12%, rgba(0, 0, 0, .65) 48%, rgba(0, 0, 0, .25) 75%, transparent 92%);
+  opacity: 0;
+  transform: scale(1.65) rotate(0deg);
+  will-change: transform, opacity;
+}
+@keyframes absorb-rays {
+  0% { transform: scale(1.65) rotate(0deg); opacity: 0; }
+  16% { opacity: .95; }
+  72% { opacity: .75; }
+  100% { transform: scale(.32) rotate(110deg); opacity: 0; }
+}
+.absorb-overlay.active .warp-rays {
+  animation: absorb-rays .82s cubic-bezier(.38, .05, .75, .5) both;
+}
+
+.absorb-overlay .warp-ring {
+  width: 120vmax;
+  height: 120vmax;
+  margin: -60vmax 0 0 -60vmax;
+  background: radial-gradient(circle,
+    rgba(255, 255, 255, 0) 0 42%,
+    rgba(255, 198, 124, .55) 46.5%,
+    rgba(255, 246, 226, .96) 49.5%,
+    rgba(188, 120, 255, .68) 52.5%,
+    rgba(255, 255, 255, 0) 60%);
+  opacity: 0;
+  transform: scale(.04);
+}
+@keyframes absorb-ring {
+  0% { transform: scale(.04); opacity: 0; }
+  18% { opacity: .95; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes reveal-ring {
+  0% { transform: scale(.03); opacity: 0; }
+  16% { opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.absorb-overlay.active .warp-ring {
+  animation: absorb-ring .82s cubic-bezier(.3, 0, .7, .4) both;
+}
+.absorb-overlay.collapsing .warp-ring {
+  animation: reveal-ring .78s cubic-bezier(.15, .7, .3, 1) both;
+}
+
+body.absorbing .shell {
+  transform: scale(.26) rotate(9deg);
+  opacity: 0;
+  transition: transform .8s cubic-bezier(.52, 0, .86, .36), opacity .72s ease-in;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+body.revealing .shell {
+  animation: shell-arrive .68s cubic-bezier(.16, .84, .3, 1) both;
+  pointer-events: none;
+}
+@keyframes shell-arrive {
+  0% { transform: scale(1.1); opacity: 0; }
+  55% { opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 
@@ -2064,6 +2249,35 @@ select option:checked {
     animation: none !important;
     opacity: .5 !important;
   }
+
+  .bh-webgl .blackhole,
+  .bh-webgl .blackhole canvas {
+    opacity: 1 !important;
+  }
+
+  .absorb-overlay .warp-rays,
+  .absorb-overlay .warp-ring {
+    display: none;
+  }
+
+  .absorb-overlay.active .warp-core {
+    animation: absorb-core-reduced .34s linear both;
+  }
+
+  .absorb-overlay.collapsing .warp-core {
+    animation: absorb-core-open .4s linear both;
+  }
+
+  body.absorbing .shell {
+    transform: none;
+    opacity: 0;
+    transition: opacity .25s linear;
+  }
+
+  body.revealing .shell {
+    animation: none;
+    pointer-events: auto;
+  }
 }
 
 @media (min-width: 701px) and (max-width: 960px) {
@@ -2243,6 +2457,7 @@ select option:checked {
 
   .shell {
     padding: 17px 15px 36px;
+    transform-origin: 50% 42vh;
   }
 
   .topbar {
