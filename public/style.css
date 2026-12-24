@@ -245,22 +245,22 @@ body::after {
   transform: translate3d(-50%, -50%, 0) rotate(0deg);
   border-radius: 50%;
   background: conic-gradient(from 0deg,
-    rgba(255, 235, 200, 0) 0deg,
-    rgba(255, 186, 112, .24) 26deg,
-    rgba(255, 246, 224, .52) 48deg,
-    rgba(255, 160, 82, .20) 78deg,
-    rgba(255, 235, 200, 0) 118deg,
-    rgba(255, 205, 148, .16) 166deg,
-    rgba(255, 240, 212, .40) 206deg,
-    rgba(186, 120, 255, .14) 248deg,
-    rgba(255, 235, 200, 0) 296deg,
-    rgba(255, 190, 120, .22) 340deg,
-    rgba(255, 235, 200, 0) 360deg);
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 240, 214, .18) 22deg,
+    rgba(255, 255, 255, .82) 58deg,
+    rgba(255, 226, 186, .28) 90deg,
+    rgba(255, 255, 255, 0) 128deg,
+    rgba(255, 255, 255, 0) 184deg,
+    rgba(255, 252, 244, .72) 222deg,
+    rgba(255, 214, 170, .22) 258deg,
+    rgba(255, 255, 255, 0) 298deg,
+    rgba(255, 255, 255, .62) 340deg,
+    rgba(255, 255, 255, 0) 360deg);
   -webkit-mask-image: radial-gradient(circle closest-side,
-    transparent 0 83%, rgba(0, 0, 0, .65) 92%, #000 100%, rgba(0, 0, 0, .55) 111%, transparent 123%);
+    transparent 0 84%, rgba(0, 0, 0, .65) 91%, #000 99%, rgba(0, 0, 0, .55) 109%, transparent 120%);
   mask-image: radial-gradient(circle closest-side,
-    transparent 0 83%, rgba(0, 0, 0, .65) 92%, #000 100%, rgba(0, 0, 0, .55) 111%, transparent 123%);
-  animation: bh-ring-spin 24s linear infinite;
+    transparent 0 84%, rgba(0, 0, 0, .65) 91%, #000 99%, rgba(0, 0, 0, .55) 109%, transparent 120%);
+  animation: bh-ring-spin 17s linear infinite;
   will-change: transform;
 }
 
@@ -300,6 +300,23 @@ body::after {
   opacity: 0;
   animation: bh-astronaut-emerge 17s cubic-bezier(.32, .08, .32, 1) infinite;
   will-change: transform, opacity;
+}
+
+/* The white suited astronaut turns slowly through a full weightless tumble
+   once per emergence cycle, so its white rounded suit visibly rotates. */
+.bh-astro-spin {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  animation: bh-astro-turn 17s linear infinite;
+  will-change: transform;
+}
+
+@keyframes bh-astro-turn {
+  from { transform: rotate(-18deg); }
+  to   { transform: rotate(342deg); }
 }
 
 .bh-astro-float {
@@ -522,6 +539,14 @@ body.revealing * {
   object-fit: contain;
   user-select: none;
   -webkit-user-select: none;
+  transform-origin: 50% 50%;
+  animation: warp-astro-turn 1.6s linear infinite;
+  will-change: transform;
+}
+
+@keyframes warp-astro-turn {
+  from { transform: rotate(-14deg); }
+  to   { transform: rotate(346deg); }
 }
 
 .warp-astro-halo {
@@ -2344,6 +2369,7 @@ select option:checked {
   .bh-spin-clip,
   .bh-spin,
   .bh-astronaut,
+  .bh-astro-spin,
   .bh-astro-float,
   .bh-astro-halo {
     animation: none !important;
@@ -2357,6 +2383,7 @@ select option:checked {
     opacity: 1;
     transform: translate3d(-50%, -50%, 0) scale(1);
   }
+  .bh-astro-spin { transform: none; }
   .bh-astro-float { transform: none; }
   .bh-astro-halo { opacity: .7; transform: translate(-50%, -50%); }
 
