@@ -285,6 +285,36 @@ body::after {
     linear-gradient(180deg, rgba(3, 4, 10, .22) 0%, rgba(3, 4, 10, .08) 24%, rgba(3, 4, 10, .34) 56%, rgba(3, 4, 10, .74) 100%);
 }
 
+/* Drifting cosmic dust motes over the scene — transform + opacity only */
+.dust-field {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dust-field i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 228, .95) 0%, rgba(255, 198, 134, .45) 48%, transparent 78%);
+  box-shadow: 0 0 6px rgba(255, 212, 160, .45);
+  opacity: 0;
+  animation: dust-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes dust-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(.7); opacity: .12; }
+  35%  { opacity: .7; }
+  70%  { opacity: .45; }
+  100% { transform: translate3d(var(--dx), var(--dy), 0) scale(1.25); opacity: .18; }
+}
+
 /* The person emerging from the event horizon.
    In the artwork the suit sits at 52% / 59.2% and is ~16% of frame height.
    Layers: flight (emergence) > weightless float > halo glow. */
@@ -525,43 +555,83 @@ body.revealing * {
   animation: reveal-ring .78s cubic-bezier(.15, .7, .3, 1) both;
 }
 
-/* A person emerges from the black hole as the portal opens, floats
-   toward the viewer, then the new page unfolds behind them. */
-.absorb-overlay .warp-astronaut {
+/* Rocket carrying the astronaut inside its cockpit. Clicking Create / Join
+   launches it out of the black hole; the new view unfolds as it flies away.
+   Only transform + opacity are animated so the flight stays composited. */
+.absorb-overlay .warp-rocket {
   position: absolute;
   left: 50%;
   top: 50%;
-  height: clamp(150px, 36vmin, 320px);
-  aspect-ratio: 288 / 600;
+  height: clamp(180px, 44vmin, 350px);
+  aspect-ratio: 160 / 300;
   z-index: 2;
   transform-origin: 50% 50%;
-  transform: translate3d(-50%, -50%, 0) scale(.12);
+  transform: translate3d(-50%, -50%, 0) scale(.3);
   opacity: 0;
   will-change: transform, opacity;
 }
 
-.warp-astronaut img {
+.rocket-svg {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  user-select: none;
-  -webkit-user-select: none;
-  animation: warp-astro-walk .42s ease-in-out infinite alternate;
-  will-change: transform;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .45));
 }
 
-@keyframes warp-astro-walk {
-  from { transform: translate3d(-1.4%, 1%, 0); }
-  to   { transform: translate3d(1.4%, -1.4%, 0); }
-}
-
-.warp-astro-halo {
+.rocket-window {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 43.33%;
+  z-index: 3;
+  width: 31%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 40% 30%, #2a3a68, #10162e 72%);
+  box-shadow: inset 0 0 8px rgba(120, 200, 255, .35), 0 0 12px rgba(255, 216, 168, .35);
+  pointer-events: none;
+}
+
+.rocket-window img {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  width: auto;
+  height: 142%;
+  transform: translateX(-50%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rocket-flame {
+  position: absolute;
+  left: 50%;
+  top: 84%;
+  z-index: 1;
+  width: 26%;
+  height: 28%;
+  transform: translateX(-50%);
+  transform-origin: 50% 0%;
+  border-radius: 48% 48% 50% 50%;
+  background: radial-gradient(ellipse at 50% 12%, #fff8dc 0%, #ffd07a 24%, #ff8c3b 58%, rgba(255, 110, 40, 0) 84%);
+  mix-blend-mode: screen;
+  animation: rocket-flame .17s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes rocket-flame {
+  from { transform: translateX(-50%) scaleY(.82) scaleX(.9); opacity: .8; }
+  to   { transform: translateX(-50%) scaleY(1.18) scaleX(1.08); opacity: 1; }
+}
+
+.rocket-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 0;
   width: 280%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
@@ -571,25 +641,25 @@ body.revealing * {
   pointer-events: none;
 }
 
-@keyframes absorb-astronaut {
-  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, 2vh, 0) scale(.12); }
-  18% { opacity: 0; }
-  32% { opacity: .9; }
-  100% { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -2.5vh, 0) scale(1); }
+@keyframes absorb-rocket {
+  0%   { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, 15vh, 0) scale(.28); }
+  18%  { opacity: 1; }
+  55%  { transform: translate3d(-50%, -50%, 0) translate3d(2.2vh, 2vh, 0) scale(.78); }
+  100% { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -5vh, 0) scale(1); }
 }
 
-@keyframes reveal-astronaut {
-  0% { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -2.5vh, 0) scale(1); }
-  30% { opacity: .9; }
-  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, -13vh, 0) scale(1.62); }
+@keyframes reveal-rocket {
+  0%   { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -5vh, 0) scale(1); }
+  45%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(-2vh, -16vh, 0) scale(1.28); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(1vh, -32vh, 0) scale(1.6); }
 }
 
-.absorb-overlay.active .warp-astronaut {
-  animation: absorb-astronaut .82s cubic-bezier(.3, .05, .4, 1) both;
+.absorb-overlay.active .warp-rocket {
+  animation: absorb-rocket .82s cubic-bezier(.25, .12, .4, 1) both;
 }
 
-.absorb-overlay.collapsing .warp-astronaut {
-  animation: reveal-astronaut .56s cubic-bezier(.25, .5, .4, 1) both;
+.absorb-overlay.collapsing .warp-rocket {
+  animation: reveal-rocket .72s cubic-bezier(.22, .55, .35, 1) both;
 }
 
 body.absorbing .shell {
@@ -1209,6 +1279,108 @@ select option:checked {
   color: #9893ad;
   font-size: 13px;
   letter-spacing: .5px;
+}
+
+/* Home mini map: the player's route from joining to the winner */
+.mission-map {
+  max-width: 1080px;
+  margin: 34px auto 0;
+  padding: 24px 26px 26px;
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  background: var(--glass);
+  box-shadow: var(--glass-shadow), var(--glass-inset);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  contain: layout style paint;
+}
+
+.map-head {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.map-head .eyebrow {
+  margin-bottom: 6px;
+}
+
+.map-head h2 {
+  margin: 0;
+  font: 700 22px 'Synthemesc', 'Segoe UI', sans-serif;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: #f4eeff;
+  text-shadow: 0 0 18px rgba(170, 134, 255, .28);
+}
+
+.map-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-track::before {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 21px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(170, 134, 255, .25), rgba(255, 198, 126, .75) 50%, rgba(170, 134, 255, .25));
+  pointer-events: none;
+}
+
+.map-node {
+  position: relative;
+  text-align: center;
+}
+
+.map-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  border: 1px solid rgba(255, 220, 180, .5);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 235, 205, .26), rgba(115, 72, 220, .42));
+  box-shadow: 0 0 18px rgba(255, 178, 110, .24), inset 0 1px rgba(255, 255, 255, .25);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.map-step {
+  display: block;
+  color: var(--purple-light);
+  font: 700 10px 'Synthemesc', 'Segoe UI', sans-serif;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.map-card h3 {
+  margin: 6px 0 5px;
+  font-size: 15px;
+  letter-spacing: .6px;
+  color: #fff;
+}
+
+.map-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.map-final .map-dot {
+  border-color: rgba(255, 215, 120, .85);
+  box-shadow: 0 0 26px rgba(255, 186, 96, .48), inset 0 1px rgba(255, 255, 255, .3);
 }
 
 .hidden {
@@ -2380,9 +2552,13 @@ select option:checked {
   .bh-astronaut,
   .bh-astro-walk,
   .bh-astro-float,
-  .bh-astro-halo {
+  .bh-astro-halo,
+  .dust-field i,
+  .rocket-flame {
     animation: none !important;
   }
+
+  .dust-field i { opacity: .35; }
 
   .bh-camera { transform: none; }
   .bh-shimmer { opacity: .5; }
@@ -2398,7 +2574,7 @@ select option:checked {
 
   .absorb-overlay .warp-rays,
   .absorb-overlay .warp-ring,
-  .absorb-overlay .warp-astronaut {
+  .absorb-overlay .warp-rocket {
     display: none;
   }
 
@@ -2441,6 +2617,10 @@ select option:checked {
   .hero-title img {
     max-width: 560px;
   }
+
+  .map-track { gap: 9px; }
+  .map-card h3 { font-size: 13px; }
+  .map-card p { font-size: 11px; }
 }
 
 @media (max-width: 700px) {
@@ -2473,6 +2653,39 @@ select option:checked {
   }
   .bh-shimmer { opacity: .5; }
   .bh-spin-clip { opacity: .55; }
+  .dust-field i:nth-child(n+13) { display: none; }
+
+  .mission-map {
+    margin-top: 26px;
+    padding: 20px 18px 22px;
+  }
+
+  .map-track {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .map-track::before {
+    left: 21px;
+    right: auto;
+    top: 22px;
+    bottom: 22px;
+    width: 2px;
+    height: auto;
+    background: linear-gradient(180deg, rgba(170, 134, 255, .25), rgba(255, 198, 126, .75) 50%, rgba(170, 134, 255, .25));
+  }
+
+  .map-node {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .map-dot {
+    flex: none;
+    margin: 0;
+  }
 
   .quiz-book.turning .turning-page {
     display: none;

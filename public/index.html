@@ -8,7 +8,7 @@
   <link rel="preload" as="image" href="/starathon-logo-hero.png" type="image/png" />
   <link rel="preload" as="image" href="/blackhole-cinematic-mobile.jpg" media="(max-width: 700px)" fetchpriority="high" />
   <link rel="preload" as="image" href="/blackhole-cinematic.jpg" media="(min-width: 701px)" fetchpriority="high" />
-  <link rel="stylesheet" href="/style.css?v=20261224astro4" />
+  <link rel="stylesheet" href="/style.css?v=20261224astro5" />
 </head>
 <body>
   <div class="blackhole" aria-hidden="true">
@@ -33,6 +33,30 @@
       </div>
     </div>
     <div class="bh-veil"></div>
+    <div class="dust-field" aria-hidden="true">
+      <i style="--x:6%;--y:14%;--s:3px;--dx:90px;--dy:-46px;--dur:23s;--delay:-3s"></i>
+      <i style="--x:13%;--y:68%;--s:2px;--dx:120px;--dy:-72px;--dur:26s;--delay:-11s"></i>
+      <i style="--x:19%;--y:38%;--s:4px;--dx:-70px;--dy:58px;--dur:29s;--delay:-7s"></i>
+      <i style="--x:25%;--y:82%;--s:2px;--dx:84px;--dy:-98px;--dur:21s;--delay:-16s"></i>
+      <i style="--x:31%;--y:22%;--s:3px;--dx:110px;--dy:44px;--dur:27s;--delay:-5s"></i>
+      <i style="--x:37%;--y:57%;--s:2px;--dx:-96px;--dy:-62px;--dur:24s;--delay:-19s"></i>
+      <i style="--x:43%;--y:9%;--s:3px;--dx:74px;--dy:86px;--dur:31s;--delay:-12s"></i>
+      <i style="--x:48%;--y:74%;--s:4px;--dx:-112px;--dy:-50px;--dur:22s;--delay:-8s"></i>
+      <i style="--x:54%;--y:31%;--s:2px;--dx:96px;--dy:-84px;--dur:25s;--delay:-14s"></i>
+      <i style="--x:60%;--y:88%;--s:3px;--dx:-80px;--dy:-110px;--dur:28s;--delay:-2s"></i>
+      <i style="--x:66%;--y:18%;--s:4px;--dx:-64px;--dy:72px;--dur:30s;--delay:-17s"></i>
+      <i style="--x:71%;--y:52%;--s:2px;--dx:104px;--dy:-58px;--dur:23s;--delay:-9s"></i>
+      <i style="--x:77%;--y:79%;--s:3px;--dx:-118px;--dy:64px;--dur:26s;--delay:-21s"></i>
+      <i style="--x:83%;--y:27%;--s:2px;--dx:-90px;--dy:-76px;--dur:29s;--delay:-6s"></i>
+      <i style="--x:89%;--y:63%;--s:4px;--dx:-74px;--dy:92px;--dur:24s;--delay:-13s"></i>
+      <i style="--x:94%;--y:11%;--s:2px;--dx:-106px;--dy:54px;--dur:27s;--delay:-18s"></i>
+      <i style="--x:9%;--y:47%;--s:2px;--dx:132px;--dy:36px;--dur:32s;--delay:-10s"></i>
+      <i style="--x:28%;--y:6%;--s:3px;--dx:58px;--dy:112px;--dur:25s;--delay:-15s"></i>
+      <i style="--x:46%;--y:45%;--s:2px;--dx:-84px;--dy:70px;--dur:28s;--delay:-4s"></i>
+      <i style="--x:63%;--y:40%;--s:3px;--dx:72px;--dy:-96px;--dur:22s;--delay:-20s"></i>
+      <i style="--x:82%;--y:92%;--s:2px;--dx:-124px;--dy:-68px;--dur:30s;--delay:-1s"></i>
+      <i style="--x:16%;--y:91%;--s:3px;--dx:100px;--dy:-88px;--dur:26s;--delay:-22s"></i>
+    </div>
   </div>
   <main class="shell">
     <header class="topbar">
@@ -89,6 +113,54 @@
           <button id="joinBtn" class="btn secondary">Join room</button>
         </article>
       </div>
+      <section class="mission-map" aria-label="Quiz journey mini map">
+        <div class="map-head">
+          <p class="eyebrow">MISSION MAP</p>
+          <h2>Your route to the winner</h2>
+        </div>
+        <ol class="map-track">
+          <li class="map-node">
+            <span class="map-dot" aria-hidden="true">🚀</span>
+            <div class="map-card">
+              <span class="map-step">01 · LAUNCH</span>
+              <h3>Join the quiz</h3>
+              <p>Enter your name, room code and pick your icon.</p>
+            </div>
+          </li>
+          <li class="map-node">
+            <span class="map-dot" aria-hidden="true">1</span>
+            <div class="map-card">
+              <span class="map-step">02 · LEVEL 1</span>
+              <h3>First orbit</h3>
+              <p>15 questions, then the leaderboard.</p>
+            </div>
+          </li>
+          <li class="map-node">
+            <span class="map-dot" aria-hidden="true">2</span>
+            <div class="map-card">
+              <span class="map-step">03 · LEVEL 2</span>
+              <h3>Deep space</h3>
+              <p>15 questions, then the leaderboard.</p>
+            </div>
+          </li>
+          <li class="map-node">
+            <span class="map-dot" aria-hidden="true">3</span>
+            <div class="map-card">
+              <span class="map-step">04 · LEVEL 3</span>
+              <h3>Event horizon</h3>
+              <p>15 questions, then the leaderboard.</p>
+            </div>
+          </li>
+          <li class="map-node map-final">
+            <span class="map-dot" aria-hidden="true">🏆</span>
+            <div class="map-card">
+              <span class="map-step">05 · FINALE</span>
+              <h3>Quiz winner</h3>
+              <p>Top of the final leaderboard takes the crown.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
       <p class="footnote">45 Java questions · 3 levels · 30 seconds per question · Points leaderboard after every 15 questions</p>
     </section>
 
@@ -203,9 +275,39 @@
     <div class="warp-rays"></div>
     <div class="warp-ring"></div>
     <div class="warp-core"></div>
-    <div class="warp-astronaut">
-      <span class="warp-astro-halo"></span>
-      <img src="/astronaut.png" width="288" height="600" alt="" draggable="false" />
+    <div class="warp-rocket">
+      <span class="rocket-glow"></span>
+      <div class="rocket-flame"></div>
+      <svg class="rocket-svg" viewBox="0 0 160 300" aria-hidden="true">
+        <defs>
+          <linearGradient id="rhull" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#a9a6cf" />
+            <stop offset=".38" stop-color="#f8f4ff" />
+            <stop offset=".72" stop-color="#d9d2f2" />
+            <stop offset="1" stop-color="#807baa" />
+          </linearGradient>
+          <linearGradient id="rnose" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe0b2" />
+            <stop offset="1" stop-color="#e47645" />
+          </linearGradient>
+          <linearGradient id="rfin" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a478ff" />
+            <stop offset="1" stop-color="#5832c2" />
+          </linearGradient>
+        </defs>
+        <path d="M46 168 L14 232 L46 214 Z" fill="url(#rfin)" stroke="rgba(255,255,255,.35)" stroke-width="1.5" />
+        <path d="M114 168 L146 232 L114 214 Z" fill="url(#rfin)" stroke="rgba(255,255,255,.35)" stroke-width="1.5" />
+        <path d="M62 236 L98 236 L104 258 L56 258 Z" fill="#494468" stroke="rgba(255,215,170,.65)" stroke-width="1.5" />
+        <path d="M80 10 C102 30 116 62 118 104 L114 218 Q112 240 96 248 L64 248 Q48 240 46 218 L42 104 C44 62 58 30 80 10 Z" fill="url(#rhull)" stroke="rgba(255,255,255,.5)" stroke-width="1.5" />
+        <path d="M80 10 C96 28 106 48 111 70 L49 70 C54 48 64 28 80 10 Z" fill="url(#rnose)" />
+        <path d="M44 96 L116 96" stroke="rgba(130,90,255,.48)" stroke-width="3" />
+        <path d="M47 206 L113 206" stroke="rgba(130,90,255,.42)" stroke-width="3" />
+        <circle cx="80" cy="130" r="30" fill="#141632" stroke="rgba(255,222,178,.92)" stroke-width="4" />
+        <circle cx="80" cy="130" r="25" fill="#1b2444" />
+      </svg>
+      <div class="rocket-window">
+        <img src="/astronaut.png" width="288" height="600" alt="" draggable="false" />
+      </div>
     </div>
   </div>
   <script src="/socket.io/socket.io.js"></script>
