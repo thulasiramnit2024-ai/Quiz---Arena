@@ -141,8 +141,9 @@ body::after {
 }
 
 /* --------------------------------------------------------------
-   Blackhole animation — GPU accelerated, no layout thrashing
-   Only transform + opacity are animated (composited properties).
+   Cinematic black-hole backdrop (photo scene + emerging astronaut)
+   Only transform + opacity are animated, so the camera drift and
+   the astronaut flight stay on the compositor for smooth 60 fps.
    -------------------------------------------------------------- */
 .blackhole {
   position: fixed;
@@ -152,50 +153,216 @@ body::after {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: #070b24;
+  background: #07090f;
 }
 
-.blackhole canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* CSS star layers are hidden while the shader draws its own lensed starfield */
-.bh-webgl body::before,
-.bh-webgl body::after {
+/* The artwork already contains its own sky — hide CSS star layers while active */
+.bh-photo body::before,
+.bh-photo body::after,
+.bh-photo .site-stars {
   display: none;
 }
 
-/* Static fallback when WebGL is unavailable */
-.blackhole.fallback canvas { display: none; }
-.blackhole.fallback::before,
-.blackhole.fallback::after {
-  content: "";
+/* 16:10 frame that always covers the viewport, so the astronaut can be
+   placed in artwork percentages (matches the reference composition). */
+.bh-frame {
   position: absolute;
   left: 50%;
-  top: 45%;
+  top: 50%;
+  width: max(100vw, 160vh);
+  aspect-ratio: 16 / 10;
+  transform: translate3d(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)), 0) scale(1.06);
+  will-change: transform;
+}
+
+/* Camera roll is locked to the 17s emergence cycle so the black hole,
+   its light ring and the astronaut drift and tilt alongside each other. */
+.bh-camera {
+  position: absolute;
+  inset: 0;
+  animation: bh-camera-drift 17s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes bh-camera-drift {
+  0%   { transform: scale(1) translate3d(-0.30%, 0.20%, 0) rotate(-1deg); }
+  50%  { transform: scale(1.045) translate3d(0.30%, -0.20%, 0) rotate(1deg); }
+  100% { transform: scale(1) translate3d(-0.30%, 0.20%, 0) rotate(-1deg); }
+}
+
+.bh-photo-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
   pointer-events: none;
 }
-.blackhole.fallback::before {
-  width: min(34vmin, 230px);
-  height: min(34vmin, 230px);
+
+/* Warm breathing glow from the accretion disk */
+.bh-shimmer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 52% 26% at 52% 78%, rgba(255, 186, 112, .32), transparent 68%),
+    radial-gradient(ellipse 60% 18% at 52% 16%, rgba(255, 236, 206, .16), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: .55;
+  animation: bh-shimmer 10s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+@keyframes bh-shimmer {
+  0% { opacity: .35; transform: scale(1); }
+  100% { opacity: .85; transform: scale(1.035); }
+}
+
+/* Orbiting photon ring: the outer clipped ellipse stays in the artwork's
+   perspective while the inner circular layer spins, so hot plasma appears
+   to travel around the event horizon alongside the emerging astronaut.
+   Centered on the black hole in the artwork (49%, 43.2%). */
+.bh-spin-clip {
+  position: absolute;
+  left: 49%;
+  top: 43.2%;
+  width: 68%;
+  height: 62%;
+  transform: translate3d(-50%, -50%, 0);
+  border-radius: 50%;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  animation: bh-spin-glow 17s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.bh-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translate3d(-50%, -50%, 0) rotate(0deg);
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    rgba(255, 235, 200, 0) 0deg,
+    rgba(255, 186, 112, .24) 26deg,
+    rgba(255, 246, 224, .52) 48deg,
+    rgba(255, 160, 82, .20) 78deg,
+    rgba(255, 235, 200, 0) 118deg,
+    rgba(255, 205, 148, .16) 166deg,
+    rgba(255, 240, 212, .40) 206deg,
+    rgba(186, 120, 255, .14) 248deg,
+    rgba(255, 235, 200, 0) 296deg,
+    rgba(255, 190, 120, .22) 340deg,
+    rgba(255, 235, 200, 0) 360deg);
+  -webkit-mask-image: radial-gradient(circle closest-side,
+    transparent 0 83%, rgba(0, 0, 0, .65) 92%, #000 100%, rgba(0, 0, 0, .55) 111%, transparent 123%);
+  mask-image: radial-gradient(circle closest-side,
+    transparent 0 83%, rgba(0, 0, 0, .65) 92%, #000 100%, rgba(0, 0, 0, .55) 111%, transparent 123%);
+  animation: bh-ring-spin 24s linear infinite;
+  will-change: transform;
+}
+
+@keyframes bh-ring-spin {
+  from { transform: translate3d(-50%, -50%, 0) rotate(0deg); }
+  to   { transform: translate3d(-50%, -50%, 0) rotate(360deg); }
+}
+
+@keyframes bh-spin-glow {
+  0%   { opacity: .34; }
+  42%  { opacity: .78; }
+  72%  { opacity: .62; }
+  100% { opacity: .34; }
+}
+
+/* Vignette + readability scrim so the glass UI stays legible */
+.bh-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 115% 95% at 50% 44%, transparent 28%, rgba(3, 5, 10, .30) 68%, rgba(2, 3, 8, .64) 100%),
+    linear-gradient(180deg, rgba(3, 4, 10, .22) 0%, rgba(3, 4, 10, .08) 24%, rgba(3, 4, 10, .34) 56%, rgba(3, 4, 10, .74) 100%);
+}
+
+/* The person emerging from the event horizon.
+   In the artwork the suit sits at 52% / 59.2% and is ~16% of frame height.
+   Layers: flight (emergence) > weightless float > halo glow. */
+.bh-astronaut {
+  position: absolute;
+  left: 52%;
+  top: 59.2%;
+  height: 15.8%;
+  aspect-ratio: 288 / 600;
+  z-index: 3;
+  transform-origin: 50% 50%;
+  transform: translate3d(-50%, -50%, 0) scale(.34);
+  opacity: 0;
+  animation: bh-astronaut-emerge 17s cubic-bezier(.32, .08, .32, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.bh-astro-float {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  animation: bh-weightless 6.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.bh-astro-float img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bh-astro-halo {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 0;
+  width: 300%;
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: #000;
-  box-shadow:
-    0 0 0 3px rgba(255, 226, 180, .85),
-    0 0 26px 10px rgba(255, 150, 66, .75),
-    0 0 70px 26px rgba(125, 85, 255, .45);
+  background: radial-gradient(circle, rgba(255, 228, 186, .34) 0%, rgba(255, 172, 96, .18) 32%, transparent 66%);
+  mix-blend-mode: screen;
+  opacity: .7;
+  animation: bh-halo-pulse 5.2s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
-.blackhole.fallback::after {
-  width: min(88vmin, 640px);
-  height: min(24vmin, 170px);
-  transform: translate(-50%, -50%) rotate(-9deg);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 230, 190, .9) 0%, rgba(255, 146, 62, .7) 28%, rgba(170, 96, 255, .32) 55%, transparent 72%);
-  -webkit-mask-image: radial-gradient(ellipse at center, transparent 0 34%, #000 44%, #000 60%, transparent 78%);
-  mask-image: radial-gradient(ellipse at center, transparent 0 34%, #000 44%, #000 60%, transparent 78%);
+
+@keyframes bh-astronaut-emerge {
+  0%   { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(.16); }
+  7%   { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(.22); }
+  16%  { opacity: .85; transform: translate3d(-50%, -50%, 0) scale(.40); }
+  26%  { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(.58); }
+  40%  { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(.88); }
+  56%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -0.8vh, 0) scale(1.08); }
+  72%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -3vh, 0) scale(1.32); }
+  86%  { opacity: .95; transform: translate3d(-50%, -50%, 0) translate3d(0, -5.5vh, 0) scale(1.5); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, -9vh, 0) scale(1.72); }
+}
+
+@keyframes bh-weightless {
+  0% { transform: translate3d(-3.5%, 1.8%, 0) rotate(-2.6deg); }
+  50% { transform: translate3d(2.5%, -2%, 0) rotate(1.8deg); }
+  100% { transform: translate3d(-1.5%, 2.2%, 0) rotate(-1.2deg); }
+}
+
+@keyframes bh-halo-pulse {
+  0% { opacity: .5; transform: translate(-50%, -50%) scale(.9); }
+  100% { opacity: .95; transform: translate(-50%, -50%) scale(1.14); }
+}
+
+/* Pause background motion while the absorption overlay covers the page */
+body.absorbing .blackhole *,
+body.revealing .blackhole * {
+  animation-play-state: paused !important;
 }
 
 /* --------------------------------------------------------------
@@ -315,20 +482,80 @@ body.revealing * {
   transform: scale(.04);
 }
 @keyframes absorb-ring {
-  0% { transform: scale(.04); opacity: 0; }
+  0% { transform: scale(.04) rotate(-60deg); opacity: 0; }
   18% { opacity: .95; }
-  100% { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1.8) rotate(140deg); opacity: 0; }
 }
 @keyframes reveal-ring {
-  0% { transform: scale(.03); opacity: 0; }
+  0% { transform: scale(.03) rotate(140deg); opacity: 0; }
   16% { opacity: 1; }
-  100% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4) rotate(320deg); opacity: 0; }
 }
 .absorb-overlay.active .warp-ring {
   animation: absorb-ring .82s cubic-bezier(.3, 0, .7, .4) both;
 }
 .absorb-overlay.collapsing .warp-ring {
   animation: reveal-ring .78s cubic-bezier(.15, .7, .3, 1) both;
+}
+
+/* A person emerges from the black hole as the portal opens, floats
+   toward the viewer, then the new page unfolds behind them. */
+.absorb-overlay .warp-astronaut {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: clamp(150px, 36vmin, 320px);
+  aspect-ratio: 288 / 600;
+  z-index: 2;
+  transform-origin: 50% 50%;
+  transform: translate3d(-50%, -50%, 0) scale(.12);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.warp-astronaut img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.warp-astro-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 280%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 182, .42) 0%, rgba(255, 170, 92, .20) 34%, transparent 68%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+@keyframes absorb-astronaut {
+  0% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, 2vh, 0) scale(.12); }
+  18% { opacity: 0; }
+  32% { opacity: .9; }
+  100% { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -2.5vh, 0) scale(1); }
+}
+
+@keyframes reveal-astronaut {
+  0% { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -2.5vh, 0) scale(1); }
+  30% { opacity: .9; }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, -13vh, 0) scale(1.62); }
+}
+
+.absorb-overlay.active .warp-astronaut {
+  animation: absorb-astronaut .82s cubic-bezier(.3, .05, .4, 1) both;
+}
+
+.absorb-overlay.collapsing .warp-astronaut {
+  animation: reveal-astronaut .56s cubic-bezier(.25, .5, .4, 1) both;
 }
 
 body.absorbing .shell {
@@ -348,155 +575,6 @@ body.revealing .shell {
   100% { transform: scale(1); opacity: 1; }
 }
 
-
-/* Event horizon / core */
-.bh-core {
-  top: 50%;
-  left: 50%;
-  width: 210px;
-  height: 210px;
-  margin-top: -105px;
-  margin-left: -105px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #121630 0%, var(--bh-core) 45%, #02040a 100%);
-  border: 1px solid rgba(255, 255, 255, .06);
-  box-shadow:
-    0 0 30px rgba(0, 0, 0, .8),
-    0 0 60px rgba(125, 85, 255, .18),
-    inset 0 0 45px rgba(0, 0, 0, .9);
-  animation: bh-pulse 5s ease-in-out infinite;
-}
-
-.bh-horizon {
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, .12);
-  box-shadow:
-    0 0 22px rgba(125, 85, 255, .35),
-    0 0 45px rgba(245, 167, 231, .15);
-  animation: bh-horizon 3s ease-in-out infinite alternate;
-}
-
-/* Accretion disk — rotates, Doppler beaming, no layout cost */
-.bh-disk {
-  top: 50%;
-  left: 50%;
-  width: 460px;
-  height: 460px;
-  margin-top: -230px;
-  margin-left: -230px;
-  border-radius: 50%;
-  background: var(--bh-disk);
-  mask-image: radial-gradient(circle, transparent 58%, #000 70%, #000 100%);
-  -webkit-mask-image: radial-gradient(circle, transparent 58%, #000 70%, #000 100%);
-  box-shadow:
-    inset 0 0 70px rgba(255, 255, 255, .12),
-    0 0 90px rgba(125, 85, 255, .25);
-  opacity: .85;
-  animation: bh-spin 10s linear infinite;
-}
-
-.bh-disk::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: linear-gradient(90deg, rgba(255,255,255,.25), transparent 35%, transparent 65%, rgba(255,255,255,.12));
-  mask-image: radial-gradient(circle, transparent 55%, #000 68%, #000 100%);
-  -webkit-mask-image: radial-gradient(circle, transparent 55%, #000 68%, #000 100%);
-  animation: bh-beam 4s ease-in-out infinite alternate;
-}
-
-@keyframes bh-spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes bh-beam {
-  0% { opacity: .35; transform: scale(1) rotate(0deg); }
-  100% { opacity: .85; transform: scale(1.05) rotate(6deg); }
-}
-
-/* Lensing distortion ring */
-.bh-lensing {
-  top: 50%;
-  left: 50%;
-  width: 560px;
-  height: 560px;
-  margin-top: -280px;
-  margin-left: -280px;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, .08);
-  box-shadow:
-    0 0 60px rgba(125, 85, 255, .12),
-    inset 0 0 80px rgba(245, 167, 231, .06);
-  opacity: .6;
-  animation: bh-lense 8s ease-in-out infinite alternate;
-}
-
-@keyframes bh-lense {
-  0% { transform: scale(1) rotate(0deg); opacity: .5; }
-  100% { transform: scale(1.12) rotate(18deg); opacity: .8; }
-}
-
-@keyframes bh-pulse {
-  0%, 100% { box-shadow: 0 0 30px rgba(0,0,0,.8), 0 0 60px rgba(125,85,255,.18), inset 0 0 45px rgba(0,0,0,.9); }
-  50% { box-shadow: 0 0 35px rgba(0,0,0,.85), 0 0 85px rgba(125,85,255,.32), inset 0 0 55px rgba(0,0,0,.95); }
-}
-
-@keyframes bh-horizon {
-  0% { box-shadow: 0 0 22px rgba(125,85,255,.35), 0 0 45px rgba(245,167,231,.15); }
-  100% { box-shadow: 0 0 30px rgba(245,167,231,.45), 0 0 60px rgba(125,85,255,.55); }
-}
-
-/* Outer glow */
-.bh-glow {
-  top: 50%;
-  left: 50%;
-  width: 720px;
-  height: 720px;
-  margin-top: -360px;
-  margin-left: -360px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(125,85,255,.18) 0, rgba(245,167,231,.10) 32%, transparent 62%);
-  filter: blur(28px);
-  opacity: .6;
-  animation: bh-glow 6s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-@keyframes bh-glow {
-  0% { transform: scale(1); opacity: .55; }
-  100% { transform: scale(1.15); opacity: .85; }
-}
-
-/* Spiral particles — orbit & fade, transform/opacity only */
-.bh-particle {
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  margin-left: -3px;
-  border-radius: 50%;
-  background: var(--cyan);
-  box-shadow: 0 0 8px var(--cyan), 0 0 18px rgba(125,85,255,.55);
-  opacity: 0;
-  animation: bh-spiral linear infinite;
-}
-
-@keyframes bh-spiral {
-  0% { transform: rotate(0deg) translateX(var(--d, 200px)) scale(0); opacity: 0; }
-  12% { opacity: .8; }
-  78% { opacity: .8; }
-  100% { transform: rotate(var(--r, 1080deg)) translateX(26px) scale(0); opacity: 0; }
-}
-
-.bh-particle:nth-child(1) { --d: 210px; --r: 900deg; animation-duration: 5.2s; animation-delay: 0s; }
-.bh-particle:nth-child(2) { --d: 170px; --r: 1140deg; animation-duration: 6.1s; animation-delay: .7s; background: var(--pink); box-shadow: 0 0 8px var(--pink), 0 0 18px rgba(245,167,231,.55); }
-.bh-particle:nth-child(3) { --d: 240px; --r: 840deg; animation-duration: 7.3s; animation-delay: 1.4s; background: var(--cyan); box-shadow: 0 0 9px var(--cyan), 0 0 20px rgba(110,231,255,.6); }
-.bh-particle:nth-child(4) { --d: 140px; --r: 1260deg; animation-duration: 4.8s; animation-delay: 2.1s; background: #fff; box-shadow: 0 0 7px #fff, 0 0 15px rgba(255,255,255,.7); }
-.bh-particle:nth-child(5) { --d: 270px; --r: 780deg; animation-duration: 8.0s; animation-delay: .3s; background: var(--purple-light); box-shadow: 0 0 8px var(--purple-light), 0 0 18px rgba(170,134,255,.55); }
-.bh-particle:nth-child(6) { --d: 110px; --r: 1380deg; animation-duration: 4.2s; animation-delay: 1.0s; background: var(--success); box-shadow: 0 0 8px var(--success), 0 0 16px rgba(100,255,197,.6); }
 
 .site-stars {
   position: fixed;
@@ -841,6 +919,22 @@ button:disabled::before {
 .hero-title {
   position: relative;
   isolation: isolate;
+}
+
+/* Soft violet backlight so the dark logo pops against the event horizon */
+.hero-title::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  z-index: -1;
+  width: min(96%, 720px);
+  height: 74%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(176, 138, 255, .36) 0%, rgba(123, 79, 255, .20) 42%, transparent 72%);
+  mix-blend-mode: screen;
+  pointer-events: none;
 }
 
 .hero-title .hero-tagline {
@@ -2245,19 +2339,30 @@ select option:checked {
     opacity: 1;
   }
 
-  .blackhole,
-  .blackhole * {
+  .bh-camera,
+  .bh-shimmer,
+  .bh-spin-clip,
+  .bh-spin,
+  .bh-astronaut,
+  .bh-astro-float,
+  .bh-astro-halo {
     animation: none !important;
-    opacity: .5 !important;
   }
 
-  .bh-webgl .blackhole,
-  .bh-webgl .blackhole canvas {
-    opacity: 1 !important;
+  .bh-camera { transform: none; }
+  .bh-shimmer { opacity: .5; }
+  .bh-spin-clip { opacity: .45; }
+  .bh-spin { transform: translate3d(-50%, -50%, 0); }
+  .bh-astronaut {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1);
   }
+  .bh-astro-float { transform: none; }
+  .bh-astro-halo { opacity: .7; transform: translate(-50%, -50%); }
 
   .absorb-overlay .warp-rays,
-  .absorb-overlay .warp-ring {
+  .absorb-overlay .warp-ring,
+  .absorb-overlay .warp-astronaut {
     display: none;
   }
 
@@ -2324,6 +2429,14 @@ select option:checked {
     margin: 0;
     filter: none;
   }
+
+  /* On phones keep the camera still; the photon ring and astronaut still move */
+  .bh-camera,
+  .bh-shimmer {
+    animation: none !important;
+  }
+  .bh-shimmer { opacity: .5; }
+  .bh-spin-clip { opacity: .55; }
 
   .quiz-book.turning .turning-page {
     display: none;

@@ -1,16 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="bh-photo">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tech Quiz | Multiplayer Quiz</title>
   <link rel="preload" as="image" href="/starathon-logo-top.png" type="image/png" />
   <link rel="preload" as="image" href="/starathon-logo-hero.png" type="image/png" />
-  <link rel="stylesheet" href="/style.css?v=20261224lens6" />
+  <link rel="preload" as="image" href="/blackhole-cinematic-mobile.jpg" media="(max-width: 700px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="/blackhole-cinematic.jpg" media="(min-width: 701px)" fetchpriority="high" />
+  <link rel="stylesheet" href="/style.css?v=20261224astro2" />
 </head>
 <body>
   <div class="blackhole" aria-hidden="true">
-    <canvas id="blackHoleCanvas"></canvas>
+    <div class="bh-frame" id="bhFrame">
+      <div class="bh-camera">
+        <picture>
+          <source media="(max-width: 700px)" srcset="/blackhole-cinematic-mobile.jpg" />
+          <img class="bh-photo-img" src="/blackhole-cinematic.jpg" width="2000" height="1250" alt="" decoding="async" fetchpriority="high" draggable="false" />
+        </picture>
+        <div class="bh-shimmer"></div>
+        <div class="bh-spin-clip">
+          <div class="bh-spin"></div>
+        </div>
+        <div class="bh-astronaut">
+          <span class="bh-astro-halo"></span>
+          <div class="bh-astro-float">
+            <img src="/astronaut.png" width="288" height="600" alt="" decoding="async" draggable="false" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bh-veil"></div>
   </div>
   <main class="shell">
     <header class="topbar">
@@ -181,9 +201,13 @@
     <div class="warp-rays"></div>
     <div class="warp-ring"></div>
     <div class="warp-core"></div>
+    <div class="warp-astronaut">
+      <span class="warp-astro-halo"></span>
+      <img src="/astronaut.png" width="288" height="600" alt="" draggable="false" />
+    </div>
   </div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/blackhole.js?v=20261224lens5"></script>
+  <script src="/blackhole.js?v=20261224astro2"></script>
   <script src="/app.js?v=20261224lens5"></script>
 </body>
 </html>
