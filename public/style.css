@@ -175,8 +175,8 @@ body::after {
   will-change: transform;
 }
 
-/* Camera roll is locked to the 17s emergence cycle so the black hole,
-   its light ring and the astronaut drift and tilt alongside each other. */
+/* Camera drift is locked to the 17s emergence cycle; the white photon ring
+   rotates while the astronaut stays upright and walks forward out of it. */
 .bh-camera {
   position: absolute;
   inset: 0;
@@ -185,9 +185,9 @@ body::after {
 }
 
 @keyframes bh-camera-drift {
-  0%   { transform: scale(1) translate3d(-0.30%, 0.20%, 0) rotate(-1deg); }
-  50%  { transform: scale(1.045) translate3d(0.30%, -0.20%, 0) rotate(1deg); }
-  100% { transform: scale(1) translate3d(-0.30%, 0.20%, 0) rotate(-1deg); }
+  0%   { transform: scale(1) translate3d(-0.30%, 0.20%, 0); }
+  50%  { transform: scale(1.045) translate3d(0.30%, -0.20%, 0); }
+  100% { transform: scale(1) translate3d(-0.30%, 0.20%, 0); }
 }
 
 .bh-photo-img {
@@ -302,21 +302,24 @@ body::after {
   will-change: transform, opacity;
 }
 
-/* The white suited astronaut turns slowly through a full weightless tumble
-   once per emergence cycle, so its white rounded suit visibly rotates. */
-.bh-astro-spin {
+/* Upright walking cadence: a rhythmic footfall bob and weight shift while
+   the outer layer steps forward from inside the event horizon toward us.
+   Pure translation — no rotation on the astronaut. */
+.bh-astro-walk {
   position: relative;
   z-index: 1;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 50%;
-  animation: bh-astro-turn 17s linear infinite;
+  animation: bh-astro-stride 1.15s ease-in-out infinite;
   will-change: transform;
 }
 
-@keyframes bh-astro-turn {
-  from { transform: rotate(-18deg); }
-  to   { transform: rotate(342deg); }
+@keyframes bh-astro-stride {
+  0%   { transform: translate3d(-1.2%, 0.6%, 0); }
+  25%  { transform: translate3d(0, -1.8%, 0); }
+  50%  { transform: translate3d(1.2%, 0.6%, 0); }
+  75%  { transform: translate3d(0, -1.8%, 0); }
+  100% { transform: translate3d(-1.2%, 0.6%, 0); }
 }
 
 .bh-astro-float {
@@ -353,22 +356,29 @@ body::after {
   will-change: transform, opacity;
 }
 
+/* Each pair of keyframes is one forward step out of the horizon:
+   a quick advance toward the viewer, then a brief upright settle. */
 @keyframes bh-astronaut-emerge {
-  0%   { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(.16); }
-  7%   { opacity: 0; transform: translate3d(-50%, -50%, 0) scale(.22); }
-  16%  { opacity: .85; transform: translate3d(-50%, -50%, 0) scale(.40); }
-  26%  { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(.58); }
-  40%  { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(.88); }
-  56%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -0.8vh, 0) scale(1.08); }
-  72%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -3vh, 0) scale(1.32); }
-  86%  { opacity: .95; transform: translate3d(-50%, -50%, 0) translate3d(0, -5.5vh, 0) scale(1.5); }
-  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, -9vh, 0) scale(1.72); }
+  0%   { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, 2.4vh, 0) scale(.14); }
+  7%   { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, 2vh, 0) scale(.20); }
+  16%  { opacity: .9; transform: translate3d(-50%, -50%, 0) translate3d(0, 1.2vh, 0) scale(.36); }
+  21%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, 1.4vh, 0) scale(.35); }
+  30%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, .5vh, 0) scale(.52); }
+  35%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, .7vh, 0) scale(.50); }
+  45%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -.4vh, 0) scale(.72); }
+  50%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -.2vh, 0) scale(.70); }
+  60%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -1.5vh, 0) scale(.94); }
+  65%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -1.3vh, 0) scale(.92); }
+  75%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -2.8vh, 0) scale(1.16); }
+  80%  { opacity: 1; transform: translate3d(-50%, -50%, 0) translate3d(0, -2.6vh, 0) scale(1.14); }
+  90%  { opacity: .92; transform: translate3d(-50%, -50%, 0) translate3d(0, -4.5vh, 0) scale(1.38); }
+  100% { opacity: 0; transform: translate3d(-50%, -50%, 0) translate3d(0, -7vh, 0) scale(1.55); }
 }
 
 @keyframes bh-weightless {
-  0% { transform: translate3d(-3.5%, 1.8%, 0) rotate(-2.6deg); }
-  50% { transform: translate3d(2.5%, -2%, 0) rotate(1.8deg); }
-  100% { transform: translate3d(-1.5%, 2.2%, 0) rotate(-1.2deg); }
+  0%   { transform: translate3d(-3.5%, 1.8%, 0); }
+  50%  { transform: translate3d(2.5%, -2%, 0); }
+  100% { transform: translate3d(-1.5%, 2.2%, 0); }
 }
 
 @keyframes bh-halo-pulse {
@@ -539,14 +549,13 @@ body.revealing * {
   object-fit: contain;
   user-select: none;
   -webkit-user-select: none;
-  transform-origin: 50% 50%;
-  animation: warp-astro-turn 1.6s linear infinite;
+  animation: warp-astro-walk .42s ease-in-out infinite alternate;
   will-change: transform;
 }
 
-@keyframes warp-astro-turn {
-  from { transform: rotate(-14deg); }
-  to   { transform: rotate(346deg); }
+@keyframes warp-astro-walk {
+  from { transform: translate3d(-1.4%, 1%, 0); }
+  to   { transform: translate3d(1.4%, -1.4%, 0); }
 }
 
 .warp-astro-halo {
@@ -2369,7 +2378,7 @@ select option:checked {
   .bh-spin-clip,
   .bh-spin,
   .bh-astronaut,
-  .bh-astro-spin,
+  .bh-astro-walk,
   .bh-astro-float,
   .bh-astro-halo {
     animation: none !important;
@@ -2383,7 +2392,7 @@ select option:checked {
     opacity: 1;
     transform: translate3d(-50%, -50%, 0) scale(1);
   }
-  .bh-astro-spin { transform: none; }
+  .bh-astro-walk { transform: none; }
   .bh-astro-float { transform: none; }
   .bh-astro-halo { opacity: .7; transform: translate(-50%, -50%); }
 
